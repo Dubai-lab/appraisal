@@ -1,0 +1,458 @@
+@startuml Physical_Data_Model
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #000000
+
+title Physical Data Model - PostgreSQL Implementation
+
+table "users" as users {
+  id: UUID [PK, NOT NULL]
+  --
+  email: VARCHAR(255) [UNIQUE, NOT NULL]
+  passwordHash: VARCHAR(255) [NOT NULL]
+  firstName: VARCHAR(100) [NOT NULL]
+  lastName: VARCHAR(100) [NOT NULL]
+  phone: VARCHAR(20)
+  profilePhotoUrl: VARCHAR(500)
+  role: VARCHAR(50) [NOT NULL, FK]
+  isActive: BOOLEAN [DEFAULT true]
+  defaultPasswordUsed: BOOLEAN [DEFAULT false]
+  mustChangePassword: BOOLEAN [DEFAULT false]
+  lastLoginAt: TIMESTAMP WITH TIME ZONE
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: role_id
+  INDEX: email, role_id, isActive
+}
+
+table "roles" as roles {
+  id: UUID [PK, NOT NULL]
+  --
+  name: VARCHAR(50) [UNIQUE, NOT NULL]
+  description: TEXT
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  INDEX: name
+}
+
+table "employees" as employees {
+  id: UUID [PK, NOT NULL]
+  --
+  employeeCode: VARCHAR(50) [UNIQUE, NOT NULL]
+  firstName: VARCHAR(100) [NOT NULL]
+  lastName: VARCHAR(100) [NOT NULL]
+  email: VARCHAR(255) [NOT NULL]
+  jobTitle: VARCHAR(100)
+  employmentType: VARCHAR(50)
+  salaryLevel: VARCHAR(50)
+  dateOfBirth: DATE
+  address: TEXT
+  nationalId: VARCHAR(50)
+  approvalStatus: VARCHAR(50) [DEFAULT 'pending']
+  rejectionReason: TEXT
+  userId: UUID [FK, UNIQUE]
+  departmentId: UUID [FK]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: userId, departmentId
+  INDEX: employeeCode, departmentId, approvalStatus
+}
+
+table "departments" as departments {
+  id: UUID [PK, NOT NULL]
+  --
+  name: VARCHAR(150) [UNIQUE, NOT NULL]
+  code: VARCHAR(50) [UNIQUE, NOT NULL]
+  description: TEXT
+  facultyId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: facultyId
+  INDEX: code, facultyId
+}
+
+table "faculties" as faculties {
+  id: UUID [PK, NOT NULL]
+  --
+  name: VARCHAR(150) [UNIQUE, NOT NULL]
+  code: VARCHAR(50) [UNIQUE, NOT NULL]
+  description: TEXT
+  deanId: UUID [FK]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: deanId
+  INDEX: code, deanId
+}
+
+table "appraisal_cycles" as appraisal_cycles {
+  id: UUID [PK, NOT NULL]
+  --
+  name: VARCHAR(255) [NOT NULL]
+  startDate: DATE [NOT NULL]
+  endDate: DATE [NOT NULL]
+  status: VARCHAR(50) [DEFAULT 'draft']
+  selfReviewDeadline: DATE
+  managerReviewDeadline: DATE
+  appealDeadline: DATE
+  weights: JSONB
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  INDEX: status, startDate, endDate
+}
+
+table "objectives" as objectives {
+  id: UUID [PK, NOT NULL]
+  --
+  title: VARCHAR(255) [NOT NULL]
+  description: TEXT
+  category: VARCHAR(50)
+  objectiveType: VARCHAR(50) [NOT NULL]
+  weight: NUMERIC(5,2)
+  dueDate: DATE
+  targetValue: NUMERIC
+  unit: VARCHAR(50)
+  status: VARCHAR(50) [DEFAULT 'draft']
+  approvalStatus: VARCHAR(50) [DEFAULT 'draft']
+  approvalComment: TEXT
+  submittedAt: TIMESTAMP WITH TIME ZONE
+  approvedAt: TIMESTAMP WITH TIME ZONE
+  cycleId: UUID [FK, NOT NULL]
+  employeeId: UUID [FK]
+  departmentId: UUID [FK]
+  createdById: UUID [FK]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: cycleId, employeeId, departmentId, createdById
+  INDEX: cycleId, employeeId, approvalStatus
+}
+
+table "kpis" as kpis {
+  id: UUID [PK, NOT NULL]
+  --
+  title: VARCHAR(255) [NOT NULL]
+  kpiType: VARCHAR(50) [NOT NULL]
+  targetValue: NUMERIC
+  unit: VARCHAR(50)
+  weight: NUMERIC(5,2)
+  progress: INT [DEFAULT 0]
+  objectiveId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: objectiveId (CASCADE DELETE)
+  INDEX: objectiveId
+}
+
+table "self_reviews" as self_reviews {
+  id: UUID [PK, NOT NULL]
+  --
+  narrative: TEXT
+  achievements: TEXT
+  challenges: TEXT
+  trainingRequests: TEXT
+  evidenceIds: UUID[] (ARRAY)
+  formResponses: JSONB
+  status: VARCHAR(50) [DEFAULT 'draft']
+  submittedAt: TIMESTAMP WITH TIME ZONE
+  cycleId: UUID [FK, NOT NULL]
+  employeeId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: cycleId, employeeId
+  INDEX: cycleId, employeeId, status
+  CONSTRAINT: UNIQUE(cycleId, employeeId)
+}
+
+table "manager_reviews" as manager_reviews {
+  id: UUID [PK, NOT NULL]
+  --
+  rating: INT CHECK (rating >= 1 AND rating <= 5)
+  comments: TEXT
+  recommendation: VARCHAR(100)
+  strengths: TEXT
+  developmentAreas: TEXT
+  deanComments: TEXT
+  deanRecommendationOverride: VARCHAR(100)
+  deanConsistencyCheck: VARCHAR(100)
+  deanApprovedAt: TIMESTAMP WITH TIME ZONE
+  hodAgreedWithDean: BOOLEAN
+  hodAgreementComments: TEXT
+  agreementStatus: VARCHAR(50)
+  flaggedForAppeal: BOOLEAN [DEFAULT false]
+  flaggedForHRAction: BOOLEAN [DEFAULT false]
+  status: VARCHAR(50) [DEFAULT 'pending']
+  submittedAt: TIMESTAMP WITH TIME ZONE
+  selfReviewId: UUID [FK, NOT NULL]
+  employeeId: UUID [FK, NOT NULL]
+  managerId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: selfReviewId, employeeId, managerId
+  INDEX: selfReviewId, employeeId, status
+  CONSTRAINT: UNIQUE(selfReviewId)
+}
+
+table "dean_reviews" as dean_reviews {
+  id: UUID [PK, NOT NULL]
+  --
+  comments: TEXT
+  consistencyCheck: VARCHAR(100)
+  recommendationOverride: VARCHAR(100)
+  overrideJustification: TEXT
+  flagForAppeal: BOOLEAN [DEFAULT false]
+  flagForHRAction: BOOLEAN [DEFAULT false]
+  status: VARCHAR(50)
+  submittedAt: TIMESTAMP WITH TIME ZONE
+  managerReviewId: UUID [FK, NOT NULL, UNIQUE]
+  submittedById: UUID [FK]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: managerReviewId, submittedById
+  INDEX: managerReviewId
+}
+
+table "appeals" as appeals {
+  id: UUID [PK, NOT NULL]
+  --
+  statement: TEXT [NOT NULL]
+  isLate: BOOLEAN [DEFAULT false]
+  status: VARCHAR(50) [DEFAULT 'pending-hod-feedback']
+  hodFeedback: TEXT
+  hodFeedbackBy: UUID [FK]
+  hodFeedbackAt: TIMESTAMP WITH TIME ZONE
+  deanDecision: VARCHAR(100)
+  deanAction: VARCHAR(100)
+  deanDecidedBy: UUID [FK]
+  deanDecidedAt: TIMESTAMP WITH TIME ZONE
+  hodAgreedWithDean: BOOLEAN
+  hodAgreementComments: TEXT
+  hodAgreedBy: UUID [FK]
+  hodAgreedAt: TIMESTAMP WITH TIME ZONE
+  newRating: INT CHECK (newRating >= 1 AND newRating <= 5)
+  newRecommendation: VARCHAR(100)
+  finalDecisionJustification: TEXT
+  managerReviewId: UUID [FK, NOT NULL]
+  cycleId: UUID [FK, NOT NULL]
+  submittedById: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: managerReviewId, cycleId, submittedById
+  INDEX: managerReviewId, cycleId, status
+}
+
+table "approvals" as approvals {
+  id: UUID [PK, NOT NULL]
+  --
+  actionType: VARCHAR(50) [NOT NULL]
+  status: VARCHAR(50) [DEFAULT 'pending']
+  approvalNotes: TEXT
+  rejectionReason: TEXT
+  requestedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  decidedAt: TIMESTAMP WITH TIME ZONE
+  managerReviewId: UUID [FK, NOT NULL, UNIQUE]
+  approvedById: UUID [FK]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: managerReviewId, approvedById
+  INDEX: managerReviewId, status
+}
+
+table "mid_cycle_checkins" as mid_cycle_checkins {
+  id: UUID [PK, NOT NULL]
+  --
+  employeeProgress: TEXT
+  challenges: TEXT
+  supportNeeded: TEXT
+  hodFeedback: TEXT
+  adjustmentsDiscussed: TEXT
+  formResponses: JSONB
+  status: VARCHAR(50) [DEFAULT 'scheduled']
+  scheduledDate: DATE [NOT NULL]
+  completedDate: DATE
+  isOfficial: BOOLEAN [DEFAULT false]
+  employeeId: UUID [FK, NOT NULL]
+  cycleId: UUID [FK, NOT NULL]
+  hodUserId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: employeeId, cycleId, hodUserId
+  INDEX: cycleId, employeeId, status
+}
+
+table "form_templates" as form_templates {
+  id: UUID [PK, NOT NULL]
+  --
+  name: VARCHAR(255) [NOT NULL]
+  description: TEXT
+  questions: JSONB [NOT NULL]
+  cycleId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: cycleId
+  INDEX: cycleId
+}
+
+table "attachments" as attachments {
+  id: UUID [PK, NOT NULL]
+  --
+  ownerType: VARCHAR(50) [NOT NULL]
+  ownerId: UUID [NOT NULL]
+  fileName: VARCHAR(255) [NOT NULL]
+  fileUrl: VARCHAR(500) [NOT NULL]
+  contentType: VARCHAR(100)
+  verifiedByAdmin: BOOLEAN [DEFAULT false]
+  verifiedAt: TIMESTAMP WITH TIME ZONE
+  uploadedById: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: uploadedById
+  INDEX: ownerType, ownerId, uploadedById
+}
+
+table "notifications" as notifications {
+  id: UUID [PK, NOT NULL]
+  --
+  type: VARCHAR(100) [NOT NULL]
+  title: VARCHAR(255) [NOT NULL]
+  message: TEXT
+  payload: JSONB
+  isRead: BOOLEAN [DEFAULT false]
+  userId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: userId
+  INDEX: userId, isRead, createdAt
+}
+
+table "audit_logs" as audit_logs {
+  id: UUID [PK, NOT NULL]
+  --
+  actorId: UUID [FK]
+  action: VARCHAR(50) [NOT NULL]
+  resource: VARCHAR(100)
+  resourceId: UUID
+  details: JSONB
+  ipAddress: VARCHAR(45)
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: actorId
+  INDEX: actorId, action, resource, createdAt
+}
+
+table "otp_codes" as otp_codes {
+  id: UUID [PK, NOT NULL]
+  --
+  code: VARCHAR(10) [NOT NULL]
+  expiresAt: TIMESTAMP WITH TIME ZONE [NOT NULL]
+  used: BOOLEAN [DEFAULT false]
+  userId: UUID [FK, NOT NULL]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+  FK: userId
+  INDEX: userId, expiresAt
+}
+
+table "admin_settings" as admin_settings {
+  id: UUID [PK, NOT NULL]
+  --
+  systemName: VARCHAR(255)
+  maxUploadSize: INT [DEFAULT 10485760]
+  enableAutoNotifications: BOOLEAN [DEFAULT true]
+  autoNotificationDays: INT [DEFAULT 3]
+  enableAuditLogging: BOOLEAN [DEFAULT true]
+  createdAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  updatedAt: TIMESTAMP WITH TIME ZONE [DEFAULT CURRENT_TIMESTAMP]
+  --
+  PK: id
+}
+
+table "department_hods" as department_hods {
+  departmentId: UUID [PK, FK]
+  --
+  userId: UUID [PK, FK]
+  --
+  PK: (departmentId, userId)
+  FK: departmentId, userId
+}
+
+table "appraisal_cycle_departments" as cycle_depts {
+  cycleId: UUID [PK, FK]
+  --
+  departmentId: UUID [PK, FK]
+  --
+  PK: (cycleId, departmentId)
+  FK: cycleId, departmentId
+}
+
+table "appraisal_cycle_faculties" as cycle_faculties {
+  cycleId: UUID [PK, FK]
+  --
+  facultyId: UUID [PK, FK]
+  --
+  PK: (cycleId, facultyId)
+  FK: cycleId, facultyId
+}
+
+' Relationships
+users ||--o{ employees : ""
+roles ||--o{ users : ""
+users ||--o{ department_hods : ""
+departments ||--o{ department_hods : ""
+faculties ||--o{ departments : ""
+faculties ||--o{ cycle_faculties : ""
+appraisal_cycles ||--o{ cycle_depts : ""
+appraisal_cycles ||--o{ cycle_faculties : ""
+appraisal_cycles ||--o{ objectives : ""
+appraisal_cycles ||--o{ self_reviews : ""
+appraisal_cycles ||--o{ mid_cycle_checkins : ""
+appraisal_cycles ||--o{ form_templates : ""
+departments ||--o{ objectives : ""
+employees ||--o{ objectives : ""
+objectives ||--o{ kpis : ""
+employees ||--o{ self_reviews : ""
+self_reviews ||--o{ manager_reviews : ""
+manager_reviews ||--o{ dean_reviews : ""
+manager_reviews ||--o{ appeals : ""
+manager_reviews ||--o{ approvals : ""
+employees ||--o{ mid_cycle_checkins : ""
+users ||--o{ notifications : ""
+users ||--o{ audit_logs : ""
+users ||--o{ otp_codes : ""
+users ||--o{ attachments : ""
+
+@enduml

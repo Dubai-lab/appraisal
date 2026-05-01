@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appraisal System - DFD Level 0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1400px;
+            width: 100%;
+        }
+        
+        .title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .diagram-wrapper {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+            margin-bottom: 40px;
+        }
+        
+        svg {
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
+        }
+        
+        .description {
+            background: #f0f4ff;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            line-height: 1.8;
+            color: #333;
+        }
+        
+        .description h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .description p {
+            margin-bottom: 10px;
+            text-align: justify;
+        }
+        
+        .flow-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: #fff;
+            border-left: 3px solid #667eea;
+            border-radius: 4px;
+        }
+        
+        .flow-item strong {
+            color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">APPRAISAL SYSTEM - DFD LEVEL 0</h1>
+        <p class="subtitle">High-level overview showing the system as a single process</p>
+        
+        <div class="diagram-wrapper">
+            <svg viewBox="0 0 1200 800" width="1200" height="800" xmlns="http://www.w3.org/2000/svg">
+                <!-- Define arrowheads -->
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#667eea" />
+                    </marker>
+                </defs>
+                
+                <!-- External Entities -->
+                <!-- Administrator -->
+                <rect x="50" y="100" width="120" height="70" rx="5" fill="#FF6B6B" stroke="#C92A2A" stroke-width="2"/>
+                <text x="110" y="140" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="bold" fill="white">Administrator</text>
+                
+                <!-- HR Officer -->
+                <rect x="50" y="250" width="120" height="70" rx="5" fill="#FF6B6B" stroke="#C92A2A" stroke-width="2"/>
+                <text x="110" y="290" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="bold" fill="white">HR Officer</text>
+                
+                <!-- Manager/HOD -->
+                <rect x="50" y="400" width="120" height="70" rx="5" fill="#FF6B6B" stroke="#C92A2A" stroke-width="2"/>
+                <text x="110" y="430" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Manager</text>
+                <text x="110" y="450" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">/HOD</text>
+                
+                <!-- Employee -->
+                <rect x="50" y="550" width="120" height="70" rx="5" fill="#FF6B6B" stroke="#C92A2A" stroke-width="2"/>
+                <text x="110" y="590" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="bold" fill="white">Employee</text>
+                
+                <!-- Dean -->
+                <rect x="50" y="700" width="120" height="70" rx="5" fill="#FF6B6B" stroke="#C92A2A" stroke-width="2"/>
+                <text x="110" y="740" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="bold" fill="white">Dean</text>
+                
+                <!-- Central Process (0) -->
+                <circle cx="600" cy="400" r="100" fill="#667eea" stroke="#4C51BF" stroke-width="3"/>
+                <text x="600" y="395" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="bold" fill="white">0</text>
+                <text x="600" y="415" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="bold" fill="white">Appraisal</text>
+                <text x="600" y="435" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="bold" fill="white">System</text>
+                
+                <!-- Data Stores -->
+                <!-- Users DB -->
+                <line x1="900" y1="100" x2="950" y2="100" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="80" x2="950" y2="120" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="120" x2="900" y2="120" stroke="#000" stroke-width="1"/>
+                <text x="975" y="110" font-size="12" font-weight="bold" fill="#333">D1: Users &amp; Roles</text>
+                
+                <!-- Appraisal Cycles DB -->
+                <line x1="900" y1="220" x2="950" y2="220" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="200" x2="950" y2="240" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="240" x2="900" y2="240" stroke="#000" stroke-width="1"/>
+                <text x="975" y="230" font-size="12" font-weight="bold" fill="#333">D2: Cycles &amp; Goals</text>
+                
+                <!-- Reviews DB -->
+                <line x1="900" y1="340" x2="950" y2="340" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="320" x2="950" y2="360" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="360" x2="900" y2="360" stroke="#000" stroke-width="1"/>
+                <text x="975" y="350" font-size="12" font-weight="bold" fill="#333">D3: Reviews</text>
+                
+                <!-- Appeals DB -->
+                <line x1="900" y1="460" x2="950" y2="460" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="440" x2="950" y2="480" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="480" x2="900" y2="480" stroke="#000" stroke-width="1"/>
+                <text x="975" y="470" font-size="12" font-weight="bold" fill="#333">D4: Appeals</text>
+                
+                <!-- Notifications DB -->
+                <line x1="900" y1="580" x2="950" y2="580" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="560" x2="950" y2="600" stroke="#000" stroke-width="1"/>
+                <line x1="950" y1="600" x2="900" y2="600" stroke="#000" stroke-width="1"/>
+                <text x="975" y="590" font-size="12" font-weight="bold" fill="#333">D5: Notifications</text>
+                
+                <!-- External Systems -->
+                <rect x="1050" y="350" width="120" height="70" rx="5" fill="#4CAF50" stroke="#2E7D32" stroke-width="2"/>
+                <text x="1110" y="385" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Email Service</text>
+                <text x="1110" y="405" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="white">(Gmail SMTP)</text>
+                
+                <!-- DATA FLOWS - Input -->
+                <!-- Admin flows -->
+                <path d="M 170 135 L 500 350" stroke="#667eea" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="300" y="230" font-size="10" fill="#667eea" font-weight="bold">User/Role Data, Config</text>
+                
+                <!-- HR flows -->
+                <path d="M 170 285 L 500 350" stroke="#667eea" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="300" y="300" font-size="10" fill="#667eea" font-weight="bold">Cycle Data, Employee Info</text>
+                
+                <!-- Manager flows -->
+                <path d="M 170 435 L 500 420" stroke="#667eea" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="300" y="440" font-size="10" fill="#667eea" font-weight="bold">Review Feedback, Ratings</text>
+                
+                <!-- Employee flows -->
+                <path d="M 170 585 L 500 480" stroke="#667eea" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="300" y="580" font-size="10" fill="#667eea" font-weight="bold">Self-Review, Appeal Data</text>
+                
+                <!-- Dean flows -->
+                <path d="M 170 735 L 500 500" stroke="#667eea" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="300" y="650" font-size="10" fill="#667eea" font-weight="bold">Appeal Decision, Approval</text>
+                
+                <!-- DATA FLOWS - Output -->
+                <!-- Admin output -->
+                <path d="M 700 340 L 850 135" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+                <text x="750" y="220" font-size="10" fill="#4CAF50" font-weight="bold">Dashboard, Reports</text>
+                
+                <!-- HR output -->
+                <path d="M 700 340 L 850 255" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+                <text x="750" y="290" font-size="10" fill="#4CAF50" font-weight="bold">Cycle Info, Records</text>
+                
+                <!-- Manager output -->
+                <path d="M 700 420 L 850 435" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+                <text x="750" y="450" font-size="10" fill="#4CAF50" font-weight="bold">Review Tasks, Status</text>
+                
+                <!-- Employee output -->
+                <path d="M 700 480 L 850 585" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+                <text x="750" y="580" font-size="10" fill="#4CAF50" font-weight="bold">Appraisal Status</text>
+                
+                <!-- Dean output -->
+                <path d="M 700 500 L 850 735" stroke="#4CAF50" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+                <text x="750" y="650" font-size="10" fill="#4CAF50" font-weight="bold">Appeal Results</text>
+                
+                <!-- Database flows -->
+                <path d="M 700 380 L 900 110" stroke="#FF9800" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="770" y="240" font-size="9" fill="#FF9800" font-weight="bold">User Queries</text>
+                
+                <path d="M 700 390 L 900 230" stroke="#FF9800" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="770" y="310" font-size="9" fill="#FF9800" font-weight="bold">Cycle Queries</text>
+                
+                <path d="M 700 410 L 900 350" stroke="#FF9800" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                
+                <path d="M 700 430 L 900 470" stroke="#FF9800" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                
+                <path d="M 700 450 L 900 590" stroke="#FF9800" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                
+                <!-- Email Service flow -->
+                <path d="M 700 420 L 1050 385" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="850" y="390" font-size="10" fill="#2196F3" font-weight="bold">Notifications</text>
+            </svg>
+        </div>
+        
+        <div class="description">
+            <h3>📊 Level 0 DFD Explanation</h3>
+            <p>
+                The <strong>Level 0 Data Flow Diagram</strong> represents the entire Appraisal System as a single bubble (0) that processes data from external entities (users and systems) and stores/retrieves information from multiple databases. This is the highest-level abstraction that shows:
+            </p>
+            
+            <div class="flow-item">
+                <strong>External Entities (Sources/Destinations):</strong>
+                <p>• <strong>Administrator:</strong> Provides user/role configuration and system settings</p>
+                <p>• <strong>HR Officer:</strong> Manages appraisal cycles, employee data, and deadlines</p>
+                <p>• <strong>Manager/HOD:</strong> Submits review feedback and employee ratings</p>
+                <p>• <strong>Employee:</strong> Submits self-reviews and appeal requests</p>
+                <p>• <strong>Dean:</strong> Provides final approval decisions on appeals</p>
+            </div>
+            
+            <div class="flow-item">
+                <strong>Data Stores:</strong>
+                <p>• <strong>D1 - Users & Roles:</strong> Stores user profiles, credentials, and role assignments</p>
+                <p>• <strong>D2 - Cycles & Goals:</strong> Stores appraisal cycle information and employee objectives</p>
+                <p>• <strong>D3 - Reviews:</strong> Stores self-reviews, manager reviews, peer reviews, and dean reviews</p>
+                <p>• <strong>D4 - Appeals:</strong> Stores appeal requests and appeal decisions</p>
+                <p>• <strong>D5 - Notifications:</strong> Stores notification records and audit trails</p>
+            </div>
+            
+            <div class="flow-item">
+                <strong>External System:</strong>
+                <p>• <strong>Email Service:</strong> Receives notification requests and sends emails (Gmail SMTP)</p>
+            </div>
+            
+            <div class="flow-item">
+                <strong>Data Flows:</strong>
+                <p>• <strong>Input Flows (Blue/Solid):</strong> Raw data and commands from users flowing into the system</p>
+                <p>• <strong>Output Flows (Green/Dashed):</strong> Processed information and reports flowing back to users</p>
+                <p>• <strong>Database Flows (Orange):</strong> CRUD operations with data stores</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

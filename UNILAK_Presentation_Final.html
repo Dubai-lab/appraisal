@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UNILAK Appraisal System — Thesis Presentation</title>
+<style>
+  :root{
+    --navy:#1E2761; --deep:#0F1A45; --dark:#0A1230;
+    --ice:#CADCFC; --accent:#F96167; --gold:#F9E795;
+    --white:#FFFFFF; --muted:#8892B0; --bg:#F7F8FC; --ink:#3A3F58;
+    --header:'Georgia',serif;
+    --body:'Calibri','Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#000;font-family:var(--body);color:var(--ink);overflow:hidden;height:100%}
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .slide{position:relative;width:1280px;height:720px;background:var(--bg);transform-origin:center center;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;display:none;}
+  .slide.active{display:block}
+  .slide.bg-dark{background:var(--dark);color:var(--white)}
+  .left-bar{position:absolute;left:0;top:0;width:14px;height:100%;background:var(--navy)}
+  .footer-bar{position:absolute;left:0;bottom:0;width:100%;height:18px;background:var(--navy)}
+  .footer-text{position:absolute;left:40px;bottom:24px;font-size:11px;color:var(--muted)}
+  .footer-num{position:absolute;right:40px;bottom:24px;font-size:11px;color:var(--muted)}
+  .eyebrow{position:absolute;left:60px;top:40px;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:4px}
+  .title{position:absolute;left:60px;top:65px;font-family:var(--header);font-size:40px;color:var(--navy);font-weight:700;line-height:1.1;margin:0;max-width:1160px}
+  .underline{position:absolute;left:60px;top:160px;width:60px;height:5px;background:var(--accent)}
+
+  .controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:50;background:rgba(15,26,69,.85);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;color:#fff;font-size:13px;align-items:center}
+  .controls button{background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .controls button:hover{background:rgba(255,255,255,.15)}
+  .counter{min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+  .hint{position:fixed;top:14px;right:18px;color:#aaa;font-size:12px;z-index:50;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:6px}
+
+  /* Slide 1 */
+  .s1 .deco-circle-1{position:absolute;width:560px;height:560px;border-radius:50%;background:var(--navy);right:-160px;top:-160px}
+  .s1 .deco-circle-2{position:absolute;width:380px;height:380px;border-radius:50%;background:var(--accent);right:-100px;bottom:-120px;opacity:.55}
+  .s1 .top-bar{position:absolute;left:0;top:0;width:100%;height:50px;background:var(--navy)}
+  .s1 .school{position:absolute;left:60px;top:90px;color:var(--ice);font-size:13px;font-weight:700;letter-spacing:6px}
+  .s1 h1{position:absolute;left:60px;top:140px;margin:0;font-family:var(--header);font-size:62px;color:#fff;font-weight:700;line-height:1.05;max-width:1000px}
+  .s1 .accent{position:absolute;left:60px;top:400px;width:80px;height:6px;background:var(--accent)}
+  .s1 .tag{position:absolute;left:60px;top:420px;color:var(--ice);font-size:18px;font-style:italic;max-width:1000px}
+  .s1 .presenter{position:absolute;left:60px;bottom:80px}
+  .s1 .presenter .lbl{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:3px;margin-bottom:6px}
+  .s1 .presenter .name{font-family:var(--header);font-size:22px;color:#fff;font-weight:700}
+  .s1 .presenter .reg{color:var(--ice);font-size:14px;margin-left:8px}
+  .s1 .supervisor{position:absolute;right:60px;bottom:80px;text-align:right}
+  .s1 .supervisor .lbl{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:3px;margin-bottom:6px}
+  .s1 .supervisor .name{font-size:16px;color:#fff;font-weight:700}
+  .s1 .supervisor .meta{font-size:11px;color:var(--ice);margin-top:4px}
+
+  /* Grids */
+  .grid-4{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .grid-3{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid-2{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid-2-1row{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:1fr 1fr;gap:24px;height:430px}
+
+  .card{background:#fff;border:1px solid var(--ice);border-radius:14px;padding:24px;position:relative}
+  .card-num{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--header);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+  .card h3{font-family:var(--header);font-size:20px;color:var(--navy);margin:0 0 14px}
+  .card p{font-size:13px;line-height:1.5;color:var(--ink);margin:0}
+
+  /* Objectives */
+  .obj{background:#fff;border:1px solid var(--ice);border-radius:10px;padding:20px 24px;display:flex;align-items:center;gap:24px;position:relative;overflow:hidden;height:130px}
+  .obj::before{content:'';position:absolute;left:0;top:0;width:6px;height:100%;background:var(--accent)}
+  .obj .verb{font-family:var(--header);font-size:26px;color:var(--navy);font-weight:700;min-width:160px}
+  .obj .desc{font-size:14px;color:var(--ink)}
+  .obj-grid{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+  /* Scope */
+  .scope-left{background:var(--navy);color:#fff;border-radius:14px;padding:30px;height:100%}
+  .scope-right{background:#fff;border:1px solid var(--ice);border-radius:14px;padding:30px;height:100%}
+  .scope-lbl{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:4px}
+  .scope-h{font-family:var(--header);font-size:26px;font-weight:700;margin:8px 0 22px}
+  .scope-right .scope-h{color:var(--navy)}
+  .role-row{display:flex;align-items:center;gap:14px;padding:8px 0;font-size:16px;color:var(--ice)}
+  .role-row .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .stage-row{display:flex;align-items:center;gap:14px;padding:8px 0;font-size:15px;color:var(--ink)}
+  .stage-row .num{font-family:var(--header);font-size:18px;color:var(--accent);font-weight:700;width:24px}
+
+  /* Architecture */
+  .tier{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--ice);height:100%}
+  .tier-head{padding:18px 22px;color:#fff}
+  .tier-head .l{font-size:11px;font-weight:700;letter-spacing:4px;opacity:.9}
+  .tier-head .h{font-family:var(--header);font-size:22px;font-weight:700;margin-top:4px}
+  .tier-body{padding:22px}
+  .tier-row{display:flex;align-items:center;gap:12px;padding:8px 0;font-size:14px;color:var(--ink)}
+  .tier-row .b{width:10px;height:10px;border-radius:50%}
+
+  /* Workflow pipeline */
+  .pipe{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .pipe .step{background:#fff;border:1px solid var(--ice);border-radius:12px;overflow:hidden;height:280px;display:flex;flex-direction:column}
+  .pipe .step .h{background:var(--navy);color:var(--gold);font-family:var(--header);font-weight:700;padding:10px 0;text-align:center;font-size:14px}
+  .pipe .step .t{font-family:var(--header);color:var(--navy);font-weight:700;font-size:15px;text-align:center;padding:18px 8px 10px}
+  .pipe .step .d{padding:0 12px;text-align:center;font-size:12px;color:var(--ink);line-height:1.4}
+  .pipe-banner{position:absolute;left:60px;right:60px;bottom:80px;background:var(--navy);color:#fff;border-radius:12px;padding:24px;text-align:center;font-family:var(--header);font-style:italic;font-size:18px}
+
+  /* Features */
+  .feat-grid{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{background:#fff;border:1px solid var(--ice);border-radius:14px;padding:22px;height:200px}
+  .feat .top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .feat .icon{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--header);font-weight:700;font-size:14px;letter-spacing:1px}
+  .feat h4{font-family:var(--header);font-size:17px;color:var(--navy);margin:0;font-weight:700}
+  .feat p{font-size:13px;color:var(--ink);margin:0;line-height:1.5}
+
+  /* Tech stack */
+  .stack-grid{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stack{background:#fff;border:1px solid var(--ice);border-radius:14px;overflow:hidden;height:420px}
+  .stack .h{padding:16px;color:#fff;text-align:center;font-weight:700;letter-spacing:4px;font-size:13px}
+  .stack .body{padding:22px}
+  .stack .item{display:flex;align-items:center;gap:14px;padding:10px 0;font-size:15px;color:var(--ink);font-weight:700}
+  .stack .item .sq{width:14px;height:14px;border-radius:3px}
+
+  /* Results */
+  .stats{position:absolute;left:60px;top:200px;right:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .stat{background:var(--navy);border-radius:14px;padding:24px;text-align:center;height:230px;display:flex;flex-direction:column;justify-content:center}
+  .stat .v{font-family:var(--header);font-size:60px;color:var(--gold);font-weight:700;line-height:1}
+  .stat .l{color:var(--accent);font-weight:700;letter-spacing:4px;font-size:12px;margin-top:14px}
+  .stat .d{color:var(--ice);font-size:12px;margin-top:10px}
+  .quals{position:absolute;left:60px;right:60px;bottom:70px;background:#fff;border:1px solid var(--ice);border-radius:12px;padding:22px}
+  .quals .lbl{color:var(--accent);font-weight:700;letter-spacing:4px;font-size:11px;margin-bottom:12px}
+  .quals .row{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px;font-size:14px}
+  .quals b{color:var(--navy)}
+
+  /* Conclusion */
+  .concl-left{background:var(--navy);color:#fff;border-radius:14px;padding:30px;height:100%}
+  .concl-right{background:#fff;border:1px solid var(--ice);border-radius:14px;padding:30px;height:100%}
+  .concl-h{font-family:var(--header);font-size:24px;font-weight:700;margin:8px 0 18px}
+  .concl-left p{color:var(--ice);font-size:15px;line-height:1.6}
+  .future{display:flex;align-items:center;gap:14px;padding:8px 0;font-size:14px;color:var(--ink)}
+  .future .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);flex:none}
+
+  /* Thank you */
+  .ty .c1{position:absolute;left:-200px;top:-200px;width:520px;height:520px;border-radius:50%;background:var(--navy)}
+  .ty .c2{position:absolute;right:-100px;bottom:-150px;width:480px;height:480px;border-radius:50%;background:var(--accent);opacity:.55}
+  .ty h1{position:absolute;top:200px;left:0;right:0;text-align:center;font-family:var(--header);font-size:120px;color:#fff;letter-spacing:12px;margin:0;font-weight:700}
+  .ty .line{position:absolute;top:380px;left:50%;transform:translateX(-50%);width:120px;height:6px;background:var(--accent)}
+  .ty .sub{position:absolute;top:410px;left:0;right:0;text-align:center;color:var(--ice);font-style:italic;font-size:24px}
+  .ty .sig{position:absolute;bottom:60px;left:0;right:0;text-align:center;color:var(--muted);letter-spacing:4px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="hint">← / → arrows · F = fullscreen · 1–9 jump</div>
+<div class="stage" id="stage">
+
+<!-- ===================== SLIDE 1: TITLE ===================== -->
+<section class="slide bg-dark s1 active">
+  <div class="top-bar"></div>
+  <div class="deco-circle-1"></div>
+  <div class="deco-circle-2"></div>
+  <div class="school">UNIVERSITY OF LAY ADVENTISTS OF KIGALI · UNILAK</div>
+  <h1>Web-Based Academic Staff<br/>Performance Appraisal System</h1>
+  <div class="accent"></div>
+  <div class="tag">A multi-stage, role-based appraisal platform built for higher-education accountability, transparency, and fairness.</div>
+  <div class="presenter">
+    <div class="lbl">PRESENTED BY</div>
+    <div><span class="name">Gideon Paye Suah</span><span class="reg">· Reg N° 20825/2023</span></div>
+  </div>
+  <div class="supervisor">
+    <div class="lbl">SUPERVISOR</div>
+    <div class="name">Prof. KINYANJUI Jonathan</div>
+    <div class="meta">Faculty of Computing &amp; Information Sciences · Kigali, April 2026</div>
+  </div>
+</section>
+
+<!-- ===================== SLIDE 2: PROBLEM STATEMENT ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">CHAPTER 1 · PROBLEM STATEMENT</div>
+  <h2 class="title">The current appraisal process at UNILAK is unsustainable</h2>
+  <div class="underline"></div>
+  <div class="grid-2-1row">
+    <div class="scope-left">
+      <div class="scope-lbl">THE CONTEXT</div>
+      <div class="scope-h">A largely manual process that no longer scales</div>
+      <p style="color:var(--ice);font-size:14px;line-height:1.6;margin:0 0 14px">
+        Despite the central role of performance appraisal in higher education, UNILAK still relies
+        on a largely manual process. This causes inefficiencies, delays, and a heavy administrative
+        workload, while the absence of standardized criteria leads to inconsistency and subjectivity
+        in how academic staff are evaluated.
+      </p>
+      <p style="color:var(--ice);font-size:14px;line-height:1.6;margin:0">
+        As the institution continues to grow, the existing system becomes increasingly unsustainable —
+        creating a clear need for a robust, automated, and scalable web-based solution that ensures
+        efficiency, fairness, and accountability.
+      </p>
+    </div>
+    <div class="scope-right">
+      <div class="scope-lbl">KEY GAPS IDENTIFIED</div>
+      <div class="scope-h" style="margin-bottom:14px">Six concrete weaknesses</div>
+      <div class="stage-row"><div class="num">1</div>Manual workflow → delays &amp; admin overhead</div>
+      <div class="stage-row"><div class="num">2</div>No standardized criteria → inconsistent scoring</div>
+      <div class="stage-row"><div class="num">3</div>Limited visibility → low transparency &amp; trust</div>
+      <div class="stage-row"><div class="num">4</div>No formal appeal mechanism for disputes</div>
+      <div class="stage-row"><div class="num">5</div>No real-time monitoring for management</div>
+      <div class="stage-row"><div class="num">6</div>Inadequate audit trails → weak accountability</div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">2 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 3: OBJECTIVES ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">CHAPTER 1 · OBJECTIVES</div>
+  <h2 class="title">What the system sets out to achieve</h2>
+  <div class="underline"></div>
+  <div class="obj-grid">
+    <div class="obj"><div class="verb">Automate</div><div class="desc">the appraisal workflow end-to-end</div></div>
+    <div class="obj"><div class="verb">Standardize</div><div class="desc">evaluation through dynamic forms &amp; KPIs</div></div>
+    <div class="obj"><div class="verb">Secure</div><div class="desc">data via Role-Based Access Control (RBAC)</div></div>
+    <div class="obj"><div class="verb">Resolve</div><div class="desc">disputes via a structured appeal process</div></div>
+    <div class="obj"><div class="verb">Audit</div><div class="desc">every action with full accountability logs</div></div>
+    <div class="obj"><div class="verb">Visualize</div><div class="desc">progress in real-time dashboards</div></div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">3 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 4: SCOPE ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">SCOPE</div>
+  <h2 class="title">Case study: UNILAK academic staff</h2>
+  <div class="underline"></div>
+  <div class="grid-2-1row">
+    <div class="scope-left">
+      <div class="scope-lbl">WHO IT SERVES</div>
+      <div class="scope-h">Six distinct user roles</div>
+      <div class="role-row"><div class="dot"></div>Admin</div>
+      <div class="role-row"><div class="dot"></div>HR</div>
+      <div class="role-row"><div class="dot"></div>Manager</div>
+      <div class="role-row"><div class="dot"></div>Head of Department</div>
+      <div class="role-row"><div class="dot"></div>Dean</div>
+      <div class="role-row"><div class="dot"></div>Employee</div>
+    </div>
+    <div class="scope-right">
+      <div class="scope-lbl">WHAT IT COVERS</div>
+      <div class="scope-h">End-to-end appraisal lifecycle</div>
+      <div class="stage-row"><div class="num">1</div>Self-assessment by employee</div>
+      <div class="stage-row"><div class="num">2</div>Managerial review &amp; scoring</div>
+      <div class="stage-row"><div class="num">3</div>HOD validation</div>
+      <div class="stage-row"><div class="num">4</div>Dean-level consistency checks</div>
+      <div class="stage-row"><div class="num">5</div>Structured appeal handling</div>
+      <div class="stage-row"><div class="num">6</div>Final approval &amp; reporting</div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">4 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 5: METHODOLOGY ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">CHAPTER 3 · METHODOLOGY</div>
+  <h2 class="title">Iterative &amp; Incremental Development Methodology</h2>
+  <div class="underline"></div>
+
+  <!-- 4 methodology pillars -->
+  <div style="position:absolute;left:60px;top:195px;right:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+    <div style="background:#fff;border:1px solid #CADCFC;border-radius:14px;padding:24px;height:235px;">
+      <div style="width:46px;height:46px;border-radius:50%;background:#1E2761;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:16px;">RD</div>
+      <div style="font-family:Georgia,serif;font-size:19px;color:#1E2761;font-weight:700;margin-bottom:12px;">Research Design</div>
+      <p style="font-size:13px;line-height:1.55;color:#3A3F58;margin:0;">Applied &amp; descriptive research — analyzing UNILAK's existing manual appraisal process to identify gaps and define system requirements.</p>
+    </div>
+    <div style="background:#fff;border:1px solid #CADCFC;border-radius:14px;padding:24px;height:235px;">
+      <div style="width:46px;height:46px;border-radius:50%;background:#1E2761;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:16px;">DC</div>
+      <div style="font-family:Georgia,serif;font-size:19px;color:#1E2761;font-weight:700;margin-bottom:12px;">Data Collection</div>
+      <p style="font-size:13px;line-height:1.55;color:#3A3F58;margin:0;">Interviews with UNILAK staff &amp; administrators, observation of existing manual workflows, and review of current appraisal documents.</p>
+    </div>
+    <div style="background:#fff;border:1px solid #CADCFC;border-radius:14px;padding:24px;height:235px;">
+      <div style="width:46px;height:46px;border-radius:50%;background:#1E2761;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:16px;">SM</div>
+      <div style="font-family:Georgia,serif;font-size:19px;color:#1E2761;font-weight:700;margin-bottom:12px;">System Modeling</div>
+      <p style="font-size:13px;line-height:1.55;color:#3A3F58;margin:0;">Context diagrams, Data Flow Diagrams (Levels 0, 1 &amp; 2), Entity-Relationship Diagram (ERD), and use-case analysis to guide design.</p>
+    </div>
+    <div style="background:#F96167;border:1px solid #F96167;border-radius:14px;padding:24px;height:235px;">
+      <div style="width:46px;height:46px;border-radius:50%;background:#fff;color:#F96167;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-bottom:16px;">I&amp;I</div>
+      <div style="font-family:Georgia,serif;font-size:17px;color:#fff;font-weight:700;margin-bottom:12px;">Iterative &amp; Incremental</div>
+      <p style="font-size:13px;line-height:1.55;color:#fff;margin:0;">System built module by module — each feature implemented, tested, and refined before moving to the next iteration.</p>
+    </div>
+  </div>
+
+  <!-- SDLC phases strip -->
+  <div style="position:absolute;left:60px;right:60px;bottom:52px;background:#1E2761;border-radius:12px;padding:16px 24px;display:flex;align-items:center;">
+    <span style="color:#F9E795;font-family:Georgia,serif;font-weight:700;font-size:12px;letter-spacing:2px;min-width:120px;">SDLC PHASES</span>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex:1;">
+      <span style="color:#CADCFC;font-size:12px;text-align:center;line-height:1.5;">Requirements<br/>Analysis</span>
+      <span style="color:#F96167;font-size:22px;padding:0 4px;">›</span>
+      <span style="color:#CADCFC;font-size:12px;text-align:center;line-height:1.5;">System<br/>Design</span>
+      <span style="color:#F96167;font-size:22px;padding:0 4px;">›</span>
+      <span style="color:#CADCFC;font-size:12px;text-align:center;line-height:1.5;">Database<br/>Design (3NF)</span>
+      <span style="color:#F96167;font-size:22px;padding:0 4px;">›</span>
+      <span style="color:#CADCFC;font-size:12px;text-align:center;line-height:1.5;">Backend<br/>Development</span>
+      <span style="color:#F96167;font-size:22px;padding:0 4px;">›</span>
+      <span style="color:#CADCFC;font-size:12px;text-align:center;line-height:1.5;">Frontend<br/>Development</span>
+      <span style="color:#F96167;font-size:22px;padding:0 4px;">›</span>
+      <span style="color:#CADCFC;font-size:12px;text-align:center;line-height:1.5;">Testing<br/>&amp; UAT</span>
+    </div>
+  </div>
+
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System · Chapter 3 · Methodology</div>
+  <div class="footer-num">5 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 6: ARCHITECTURE ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">CHAPTER 4 · ARCHITECTURE</div>
+  <h2 class="title">Three-tier, role-aware web platform</h2>
+  <div class="underline"></div>
+  <div class="grid-3" style="height:430px">
+    <div class="tier">
+      <div class="tier-head" style="background:var(--accent)"><div class="l">PRESENTATION</div><div class="h">React Frontend</div></div>
+      <div class="tier-body">
+        <div class="tier-row"><div class="b" style="background:var(--accent)"></div>Role-based dashboards</div>
+        <div class="tier-row"><div class="b" style="background:var(--accent)"></div>Dynamic appraisal forms</div>
+        <div class="tier-row"><div class="b" style="background:var(--accent)"></div>Real-time notifications</div>
+      </div>
+    </div>
+    <div class="tier">
+      <div class="tier-head" style="background:var(--navy)"><div class="l">APPLICATION</div><div class="h">NestJS Backend</div></div>
+      <div class="tier-body">
+        <div class="tier-row"><div class="b" style="background:var(--navy)"></div>JWT authentication</div>
+        <div class="tier-row"><div class="b" style="background:var(--navy)"></div>RBAC authorization</div>
+        <div class="tier-row"><div class="b" style="background:var(--navy)"></div>Business workflows &amp; rules</div>
+      </div>
+    </div>
+    <div class="tier">
+      <div class="tier-head" style="background:var(--deep)"><div class="l">DATA</div><div class="h">PostgreSQL</div></div>
+      <div class="tier-body">
+        <div class="tier-row"><div class="b" style="background:var(--deep)"></div>Normalized relational schema</div>
+        <div class="tier-row"><div class="b" style="background:var(--deep)"></div>ACID transactions</div>
+        <div class="tier-row"><div class="b" style="background:var(--deep)"></div>Audit log persistence</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">6 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 7: WORKFLOW ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">WORKFLOW</div>
+  <h2 class="title">Multi-stage appraisal pipeline</h2>
+  <div class="underline"></div>
+  <div class="pipe">
+    <div class="step"><div class="h">01</div><div class="t">Self-Assessment</div><div class="d">Employee fills dynamic form</div></div>
+    <div class="step"><div class="h">02</div><div class="t">Manager Review</div><div class="d">Scoring against locked KPIs</div></div>
+    <div class="step"><div class="h">03</div><div class="t">HOD Validation</div><div class="d">Department-level check</div></div>
+    <div class="step"><div class="h">04</div><div class="t">Dean Consistency</div><div class="d">Cross-faculty calibration</div></div>
+    <div class="step"><div class="h">05</div><div class="t">Appeal (if any)</div><div class="d">Structured dispute resolution</div></div>
+    <div class="step"><div class="h">06</div><div class="t">Final Approval</div><div class="d">Locked &amp; archived with audit</div></div>
+  </div>
+  <div class="pipe-banner">Every transition is logged. Every score is traceable. Every appeal is documented.</div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">7 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 8: FEATURES ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">KEY FEATURES</div>
+  <h2 class="title">What makes the system stand out</h2>
+  <div class="underline"></div>
+  <div class="feat-grid">
+    <div class="feat"><div class="top"><div class="icon">DF</div><h4>Dynamic Forms</h4></div><p>Templates adapt to roles, departments, and appraisal cycles.</p></div>
+    <div class="feat"><div class="top"><div class="icon">OL</div><h4>Objective Locking</h4></div><p>KPIs lock once approved; controlled overrides only.</p></div>
+    <div class="feat"><div class="top"><div class="icon">@</div><h4>Email Notifications</h4></div><p>Automated alerts on every workflow transition.</p></div>
+    <div class="feat"><div class="top"><div class="icon">AL</div><h4>Audit Logs</h4></div><p>Immutable trail of every action, by every user.</p></div>
+    <div class="feat"><div class="top"><div class="icon">AP</div><h4>Appeal Engine</h4></div><p>Formal channel for disputes with full transparency.</p></div>
+    <div class="feat"><div class="top"><div class="icon">LD</div><h4>Live Dashboards</h4></div><p>Real-time progress tracking for HR &amp; admins.</p></div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">8 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 9: TECH STACK ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">CHAPTER 3 · TOOLS USED</div>
+  <h2 class="title">Tools &amp; technologies used to build the system</h2>
+  <div class="underline"></div>
+  <div class="stack-grid">
+    <div class="stack">
+      <div class="h" style="background:var(--accent)">FRONTEND</div>
+      <div class="body">
+        <div class="item"><div class="sq" style="background:var(--accent)"></div>React 19</div>
+        <div class="item"><div class="sq" style="background:var(--accent)"></div>TypeScript</div>
+        <div class="item"><div class="sq" style="background:var(--accent)"></div>Vite</div>
+        <div class="item"><div class="sq" style="background:var(--accent)"></div>Axios</div>
+        <div class="item"><div class="sq" style="background:var(--accent)"></div>React Query</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="h" style="background:var(--navy)">BACKEND</div>
+      <div class="body">
+        <div class="item"><div class="sq" style="background:var(--navy)"></div>NestJS 10</div>
+        <div class="item"><div class="sq" style="background:var(--navy)"></div>Node.js</div>
+        <div class="item"><div class="sq" style="background:var(--navy)"></div>TypeORM</div>
+        <div class="item"><div class="sq" style="background:var(--navy)"></div>JWT Auth</div>
+        <div class="item"><div class="sq" style="background:var(--navy)"></div>Nodemailer</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="h" style="background:var(--deep)">DATABASE</div>
+      <div class="body">
+        <div class="item"><div class="sq" style="background:var(--deep)"></div>PostgreSQL 15+</div>
+        <div class="item"><div class="sq" style="background:var(--deep)"></div>TypeORM Migrations</div>
+        <div class="item"><div class="sq" style="background:var(--deep)"></div>Indexed queries</div>
+        <div class="item"><div class="sq" style="background:var(--deep)"></div>ACID transactions</div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="h" style="background:#3A3F58">DEV &amp; TESTING</div>
+      <div class="body">
+        <div class="item"><div class="sq" style="background:#3A3F58"></div>Git / GitHub</div>
+        <div class="item"><div class="sq" style="background:#3A3F58"></div>Visual Studio Code</div>
+        <div class="item"><div class="sq" style="background:#3A3F58"></div>Postman</div>
+        <div class="item"><div class="sq" style="background:#3A3F58"></div>Jest</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System · Tools Used</div>
+  <div class="footer-num">9 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 10: RESULTS ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">RESULTS &amp; IMPACT</div>
+  <h2 class="title">Measurable improvements at UNILAK</h2>
+  <div class="underline"></div>
+  <div class="stats">
+    <div class="stat"><div class="v">100%</div><div class="l">DIGITAL</div><div class="d">Paper workflows fully replaced</div></div>
+    <div class="stat"><div class="v">6</div><div class="l">ROLES</div><div class="d">Securely separated via RBAC</div></div>
+    <div class="stat"><div class="v">24/7</div><div class="l">ACCESS</div><div class="d">Web-based from any device</div></div>
+    <div class="stat"><div class="v">0</div><div class="l">UNTRACKED</div><div class="d">Complete audit coverage</div></div>
+  </div>
+  <div class="quals">
+    <div class="lbl">QUALITATIVE OUTCOMES</div>
+    <div class="row">
+      <div>✓ <b>Greater fairness</b> through standardized, KPI-driven evaluation</div>
+      <div>✓ <b>Faster cycles</b> by removing manual handoffs</div>
+      <div>✓ <b>Stronger accountability</b> via immutable audit trails</div>
+      <div>✓ <b>Better decisions</b> supported by real-time analytics</div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">10 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 11: CONCLUSION ===================== -->
+<section class="slide">
+  <div class="left-bar"></div>
+  <div class="eyebrow">CHAPTER 5 · CONCLUSION</div>
+  <h2 class="title">What this work delivers — and what comes next</h2>
+  <div class="underline"></div>
+  <div class="grid-2-1row">
+    <div class="concl-left">
+      <div class="scope-lbl">CONCLUSION</div>
+      <div class="concl-h">A secure, extensible platform</div>
+      <p>The system replaces UNILAK's paper-based appraisal with a transparent, auditable, role-aware workflow. It strengthens fairness, accelerates decisions, and gives administrators the data they need to manage academic performance with confidence.</p>
+    </div>
+    <div class="concl-right">
+      <div class="scope-lbl">FUTURE WORK</div>
+      <div class="concl-h" style="color:var(--navy)">Where the platform can grow</div>
+      <div class="future"><div class="dot"></div>Mobile companion app for on-the-go reviews</div>
+      <div class="future"><div class="dot"></div>AI-assisted scoring suggestions &amp; anomaly detection</div>
+      <div class="future"><div class="dot"></div>Integration with HR payroll &amp; promotion systems</div>
+      <div class="future"><div class="dot"></div>Multi-institution support (SaaS deployment)</div>
+      <div class="future"><div class="dot"></div>Advanced analytics: trend &amp; cohort reporting</div>
+    </div>
+  </div>
+  <div class="footer-bar"></div>
+  <div class="footer-text">UNILAK · Web-Based Academic Staff Appraisal System</div>
+  <div class="footer-num">11 / 12</div>
+</section>
+
+<!-- ===================== SLIDE 12: THANK YOU ===================== -->
+<section class="slide bg-dark ty">
+  <div class="c1"></div>
+  <div class="c2"></div>
+  <h1>THANK YOU</h1>
+  <div class="line"></div>
+  <div class="sub">Questions &amp; Discussion</div>
+  <div class="sig">GIDEON PAYE SUAH · UNILAK · APRIL 2026</div>
+</section>
+
+</div>
+
+<div class="controls" style="z-index:9999;touch-action:manipulation">
+  <button id="prev" title="Previous (←)">‹</button>
+  <div class="counter"><span id="cur">1</span> / <span id="tot">12</span></div>
+  <button id="next" title="Next (→)">›</button>
+  <button id="full" title="Fullscreen (F)" style="margin-left:8px;">⛶</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let idx = 0;
+  document.getElementById('tot').textContent = total;
+
+  function show(i){
+    idx = (i + total) % total;
+    slides.forEach((s,k)=>s.classList.toggle('active', k===idx));
+    document.getElementById('cur').textContent = idx+1;
+  }
+  function fit(){
+    const sx = window.innerWidth / 1280;
+    const sy = window.innerHeight / 720;
+    const s = Math.min(sx, sy) * 0.96;
+    slides.forEach(sl => sl.style.transform = `scale(${s})`);
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  function bind(el, fn){
+    el.addEventListener('click', fn);
+    el.addEventListener('touchend', e=>{ e.preventDefault(); fn(); }, {passive:false});
+  }
+  bind(document.getElementById('prev'), ()=>show(idx-1));
+  bind(document.getElementById('next'), ()=>show(idx+1));
+  bind(document.getElementById('full'), ()=>{
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  const stage = document.getElementById('stage');
+  let tx=0, ty=0, tt=0;
+  stage.addEventListener('touchstart', e=>{ const t=e.changedTouches[0]; tx=t.clientX; ty=t.clientY; tt=Date.now(); },{passive:true});
+  stage.addEventListener('touchend', e=>{
+    const t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty, dt=Date.now()-tt;
+    if(dt<600&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){ if(dx<0) show(idx+1); else show(idx-1); }
+  },{passive:true});
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown') show(idx+1);
+    else if(e.key==='ArrowLeft'||e.key==='PageUp') show(idx-1);
+    else if(e.key==='Home') show(0);
+    else if(e.key==='End') show(total-1);
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    else if(/^[1-9]$/.test(e.key)){ const n=parseInt(e.key)-1; if(n<total) show(n); }
+  });
+</script>
+</body>
+</html>

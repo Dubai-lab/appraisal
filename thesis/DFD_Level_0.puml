@@ -1,0 +1,56 @@
+@startuml DFD_Level_0
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Data Flow Diagram Level 0 - System Context
+
+actor "Employees" as EMP
+actor "Managers" as MGR
+actor "Deans" as DEAN
+actor "HR" as HR
+actor "Admin" as ADMIN
+actor "Vice Chancellor" as VC
+
+circle "0" as SYSTEM
+
+database "Appraisal\nDatabase" as DB
+entity "Email\nService" as EMAIL
+entity "File\nStorage" as FILES
+entity "Audit\nLogs" as AUDIT
+
+EMP --> SYSTEM : 1. Employee data\n2. Self-reviews\n3. Objectives\n4. Appeals
+MGR --> SYSTEM : 1. Manager reviews\n2. Feedback\n3. Ratings\n4. Recommendations
+DEAN --> SYSTEM : 1. Consistency checks\n2. Approvals\n3. Overrides
+HR --> SYSTEM : 1. Cycle management\n2. User creation\n3. Approvals\n4. Documents
+ADMIN --> SYSTEM : 1. System settings\n2. User management\n3. Cycle closure
+VC --> SYSTEM : 1. Monitoring requests\n2. Report queries
+
+SYSTEM --> EMP : 1. Notifications\n2. Reviews\n3. Decisions
+SYSTEM --> MGR : 1. Review lists\n2. Feedback\n3. Analytics
+SYSTEM --> DEAN : 1. Appraisals\n2. Reports\n3. Decisions
+SYSTEM --> HR : 1. Approvals\n2. Reports\n3. Actions
+SYSTEM --> ADMIN : 1. Audit logs\n2. System status
+SYSTEM --> VC : 1. Reports\n2. Monitoring data
+
+SYSTEM --> DB : 1. Store/Retrieve\nappraisal data
+DB --> SYSTEM : Cycle/review/\nuser data
+
+SYSTEM --> EMAIL : Send notifications\nand reminders
+SYSTEM --> FILES : Store attachments
+SYSTEM --> AUDIT : Write audit logs
+
+DB --> AUDIT : Database changes
+AUDIT --> ADMIN : Audit trail
+
+note right of SYSTEM
+  Core Data Flows:
+  1. User management & authentication
+  2. Cycle & objective management
+  3. Review processing (self, manager, dean)
+  4. Appeal handling
+  5. HR action processing
+  6. Reporting & monitoring
+  7. Audit & compliance
+end note
+
+@enduml

@@ -1,0 +1,12 @@
+export { HodDashboardPage } from './HodDashboardPage';
+export { DepartmentTeamPage } from './DepartmentTeamPage';
+export { DepartmentObjectivesPage } from './DepartmentObjectivesPage';
+export { ObjectiveDetailPage } from './ObjectiveDetailPage';
+export { ReviewEmployeeGoalsPage } from './ReviewEmployeeGoalsPage';
+export { SubmitManagerReviewsPage } from './SubmitManagerReviewsPage';
+export { DepartmentAnalyticsPage } from './DepartmentAnalyticsPage';
+export { ReviewDeanFeedbackPage } from './ReviewDeanFeedbackPage';
+export { ReviewDeanFeedbackListPage } from './ReviewDeanFeedbackListPage';
+export { HodAppealsPage } from './HodAppealsPage';
+export { ReviewerHistoryPage } from './ReviewerHistoryPage';
+export { TransferEmployeePage } from './TransferEmployeePage';

@@ -1,0 +1,69 @@
+@startuml DFD_Level_2_Appeal_Management
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Data Flow Diagram Level 2 - Appeal Management Process (5.0)
+
+actor "Employees" as EMP
+actor "Managers" as MGR
+actor "Deans" as DEAN
+actor "HR Staff" as HR
+
+circle "5.1" as SUBMIT
+circle "5.2" as ACKNOWLEDGE
+circle "5.3" as REVIEW
+circle "5.4" as DECISION
+
+database "Appeal Data" as DB_APPEAL
+database "Original Review" as DB_REVIEW
+database "Appeal Evidence" as DB_EVIDENCE
+
+entity "File Storage" as FILES
+entity "Email Service" as EMAIL
+
+' Appeal Submission
+EMP --> SUBMIT : 1. Submit appeal\n2. Provide grounds\n3. Add evidence\n4. Request review
+SUBMIT --> DB_APPEAL : Validate appeal\nprocess rules
+SUBMIT --> DB_APPEAL : Store appeal\ndetails & timeline
+SUBMIT --> FILES : Store supporting\nevidence documents
+
+' Receipt & Acknowledgment
+SUBMIT --> ACKNOWLEDGE : Appeal\nsubmitted
+ACKNOWLEDGE --> DB_APPEAL : Generate appeal\nticket number
+ACKNOWLEDGE --> DB_APPEAL : Assign to\nappropriate reviewer
+ACKNOWLEDGE --> EMAIL : Send confirmation\nto employee
+
+' Appeal Review
+MGR --> REVIEW : Receive appeal\nfor response
+REVIEW --> DB_REVIEW : Retrieve original\nreview record
+REVIEW --> DB_APPEAL : Store manager\nresponse
+REVIEW --> EMAIL : Forward to dean\nfor final review
+
+DEAN --> REVIEW : Receive appeal\nfor determination
+REVIEW --> DB_APPEAL : Add dean\nanalysis notes
+REVIEW --> DB_EVIDENCE : Review supporting\nevidence
+
+' Decision & Closure
+REVIEW --> DECISION : Appeal review\ncomplete
+DECISION --> DB_APPEAL : Record final\ndecision
+DECISION --> DB_APPEAL : Update appeal\nstatus to CLOSED
+DECISION --> EMAIL : Notify employee\nof decision
+DECISION --> EMAIL : Notify HR\nof outcome
+HR --> DECISION : Receive decision\nfor processing
+
+note right of SUBMIT
+  Appeal grounds:
+  - Factual errors
+  - Inconsistent ratings
+  - Process violations
+  - Evidence omission
+end note
+
+note right of DECISION
+  Decision outcomes:
+  - Appeal approved (rating revised)
+  - Appeal rejected (decision upheld)
+  - Partial approval (partial revision)
+end note
+
+@enduml

@@ -1,0 +1,137 @@
+@startuml Functional_Block_Diagram
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+skinparam componentBackgroundColor #E8F4F8
+skinparam componentBorderColor #000000
+
+title Appraisal System - Functional Block Diagram
+
+rectangle "EXTERNAL ENTITIES" as EXT {
+  component [Users\n(Employees, Managers,\nDeans, HR, Admin)] as USERS
+  component [Email System\n(Notifications)] as EMAIL_SYS
+  component [File Storage\n(Attachments)] as FILE_STOR
+}
+
+rectangle "CORE SYSTEM BLOCKS" as CORE {
+  rectangle "USER MANAGEMENT" as USER_BLOCK {
+    component [Authentication\nModule] as AUTH
+    component [User Registration\nApproval] as REG
+    component [Role Assignment] as ROLES
+  }
+  
+  rectangle "APPRAISAL MANAGEMENT" as APPR_BLOCK {
+    component [Cycle Management\n(Create, Activate,\nClose)] as CYCLE_MGT
+    component [Objective\nManagement] as OBJ_MGT
+    component [KPI Tracking] as KPI
+  }
+  
+  rectangle "REVIEW MANAGEMENT" as REV_BLOCK {
+    component [Self-Review\nProcessing] as SELF_REV
+    component [Manager Review\nProcessing] as MGR_REV
+    component [Dean Review &\nConsistency] as DEAN_REV
+  }
+  
+  rectangle "APPEAL & HR" as APPEAL_BLOCK {
+    component [Appeal\nManagement] as APPEAL
+    component [HR Action\nProcessing] as HR_ACT
+  }
+  
+  rectangle "SUPPORT SERVICES" as SUPPORT {
+    component [Notification\nEngine] as NOTIF
+    component [Audit\nLogging] as AUDIT
+    component [Reporting &\nAnalytics] as REPORT
+  }
+}
+
+rectangle "DATA MANAGEMENT" as DATA {
+  component [Database\n(PostgreSQL)] as DB
+  component [Cache Layer\n(Redis)] as CACHE
+}
+
+rectangle "EXTERNAL INTEGRATIONS" as INTEG {
+  component [Email Service\n(SMTP/Nodemailer)] as EMAIL_INTEG
+  component [File Upload\n(S3/MinIO)] as FILE_INTEG
+}
+
+' Connections
+USERS --> AUTH
+USERS --> REG
+USERS --> ROLES
+
+AUTH --> CYCLE_MGT
+AUTH --> OBJ_MGT
+AUTH --> SELF_REV
+AUTH --> MGR_REV
+AUTH --> DEAN_REV
+AUTH --> APPEAL
+AUTH --> HR_ACT
+
+CYCLE_MGT --> OBJ_MGT
+OBJ_MGT --> KPI
+OBJ_MGT --> SELF_REV
+
+SELF_REV --> MGR_REV
+MGR_REV --> DEAN_REV
+DEAN_REV --> APPEAL
+APPEAL --> HR_ACT
+
+SELF_REV --> NOTIF
+MGR_REV --> NOTIF
+DEAN_REV --> NOTIF
+APPEAL --> NOTIF
+HR_ACT --> NOTIF
+
+CYCLE_MGT --> AUDIT
+SELF_REV --> AUDIT
+MGR_REV --> AUDIT
+DEAN_REV --> AUDIT
+APPEAL --> AUDIT
+HR_ACT --> AUDIT
+
+NOTIF --> EMAIL_INTEG
+EMAIL_INTEG --> EMAIL_SYS
+
+SELF_REV --> FILE_INTEG
+FILE_INTEG --> FILE_STOR
+
+' Data connections
+USER_BLOCK --> DB
+APPR_BLOCK --> DB
+REV_BLOCK --> DB
+APPEAL_BLOCK --> DB
+SUPPORT --> DB
+
+DB --> CACHE
+
+REPORT --> CYCLE_MGT
+REPORT --> OBJ_MGT
+REPORT --> SELF_REV
+REPORT --> MGR_REV
+REPORT --> HR_ACT
+
+note right of USER_BLOCK
+  Foundation for all
+  User identity & permissions
+end note
+
+note right of APPR_BLOCK
+  Core business logic
+  Cycle and objective setup
+end note
+
+note right of REV_BLOCK
+  Performance evaluation
+  Multi-stage reviews
+end note
+
+note right of APPEAL_BLOCK
+  Resolution mechanisms
+  HR actions
+end note
+
+note right of SUPPORT
+  Cross-cutting concerns
+  Notifications, audit, reports
+end note
+
+@enduml

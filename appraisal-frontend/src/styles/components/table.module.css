@@ -1,0 +1,164 @@
+/**
+ * Table Component Styles
+ */
+
+.table-container {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-primary);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--bg-primary);
+}
+
+.table thead {
+  background-color: var(--bg-secondary);
+  border-bottom: 2px solid var(--border-primary);
+}
+
+.table th {
+  padding: var(--space-4);
+  text-align: left;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-wide);
+  user-select: none;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid var(--border-primary);
+  transition: background-color var(--transition-fast);
+
+  &:hover {
+    background-color: var(--bg-secondary);
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.table td {
+  padding: var(--space-4);
+  vertical-align: middle;
+  color: var(--text-primary);
+}
+
+.table tbody tr.active {
+  background-color: var(--color-primary-lighter);
+}
+
+.table tbody tr.disabled {
+  opacity: 0.6;
+}
+
+/* Zebra Striping */
+.table-striped tbody tr:nth-child(even) {
+  background-color: var(--bg-secondary);
+
+  &:hover {
+    background-color: var(--bg-tertiary);
+  }
+}
+
+/* Hover Effect */
+.table-hover tbody tr {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-primary-lighter);
+  }
+}
+
+/* Compact Table */
+.table-compact {
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Table Variants */
+.table-sm th,
+.table-sm td {
+  padding: var(--space-2) var(--space-3);
+}
+
+.table-lg th,
+.table-lg td {
+  padding: var(--space-6);
+}
+
+/* Table Cell Alignment */
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+/* Sortable Headers */
+.sortable {
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+/* Status Badge in Tables */
+.table-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+
+  &.pending {
+    background-color: var(--color-warning-light);
+    color: var(--color-tertiary);
+  }
+
+  &.approved {
+    background-color: var(--color-success-light);
+    color: var(--color-success);
+  }
+
+  &.rejected {
+    background-color: var(--color-error-light);
+    color: var(--color-error);
+  }
+
+  &.active {
+    background-color: var(--color-info-light);
+    color: var(--color-info);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .table th,
+  .table td {
+    padding: var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+
+  .table th {
+    font-size: var(--font-size-xs);
+  }
+}

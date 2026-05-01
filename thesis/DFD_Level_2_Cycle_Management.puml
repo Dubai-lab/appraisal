@@ -1,0 +1,61 @@
+@startuml DFD_Level_2_Cycle_Management
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Data Flow Diagram Level 2 - Cycle Management Process (2.0)
+
+actor "HR Staff" as HR
+actor "Admin" as ADMIN
+
+circle "2.1" as CREATE
+circle "2.2" as ACTIVATE
+circle "2.3" as STATUS
+circle "2.4" as CLOSE
+
+database "Cycle Data" as DB_CYCLE
+database "System Config" as DB_CONFIG
+database "Timeline Info" as DB_TIMELINE
+
+entity "Email Service" as EMAIL
+
+' Create Cycle & Configure
+HR --> CREATE : 1. Define cycle name\n2. Set dates\n3. Configure phases\n4. Set deadlines
+CREATE --> DB_CONFIG : Store cycle\nparameters
+CREATE --> DB_CYCLE : Create cycle\nrecord
+CREATE --> DB_TIMELINE : Set phase\ntimelines
+
+' Cycle Activation
+HR --> ACTIVATE : Initiate cycle\nactivation
+ACTIVATE --> DB_CONFIG : Verify all\nconfigurations
+ACTIVATE --> DB_CYCLE : Update cycle\nstatus to ACTIVE
+ACTIVATE --> EMAIL : Send activation\nnotice to all users
+
+' Cycle Status Tracking
+ADMIN --> STATUS : Monitor cycle\nprogress
+STATUS --> DB_TIMELINE : Check current\nphase timeline
+STATUS --> DB_CYCLE : Update cycle\nprogress status
+STATUS --> EMAIL : Send phase\ntransition notices
+
+' Cycle Closure
+HR --> CLOSE : Initiate cycle\nclosure
+CLOSE --> DB_CYCLE : Mark cycle\nas CLOSED
+CLOSE --> DB_TIMELINE : Archive timeline\ndata
+CLOSE --> EMAIL : Notify all users\nof closure
+
+note right of ACTIVATE
+  Activation validates:
+  - All phases configured
+  - Deadlines set
+  - User roles assigned
+  - Email service ready
+end note
+
+note right of CLOSE
+  Closure process:
+  - Archive all cycle data
+  - Generate completion reports
+  - Lock cycle for editing
+  - Prepare data export
+end note
+
+@enduml

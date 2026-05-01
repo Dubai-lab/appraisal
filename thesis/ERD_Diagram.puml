@@ -1,0 +1,347 @@
+@startuml ERD_Diagram
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+skinparam classBackgroundColor #E8F4F8
+skinparam classBorderColor #000000
+
+title Entity-Relationship Diagram (ERD)
+
+entity "users" as users {
+  **id** : UUID [PK]
+  --
+  email : VARCHAR [UNIQUE]
+  passwordHash : VARCHAR
+  firstName : VARCHAR
+  lastName : VARCHAR
+  role : VARCHAR [FK to roles]
+  isActive : BOOLEAN
+  isDean : BOOLEAN
+  isHod : BOOLEAN
+  lastLoginAt : TIMESTAMP
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "roles" as roles {
+  **id** : UUID [PK]
+  --
+  name : VARCHAR [UNIQUE]
+  description : TEXT
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "employees" as employees {
+  **id** : UUID [PK]
+  --
+  employeeCode : VARCHAR [UNIQUE]
+  firstName : VARCHAR
+  lastName : VARCHAR
+  email : VARCHAR
+  jobTitle : VARCHAR
+  employmentType : VARCHAR
+  salaryLevel : VARCHAR
+  approvalStatus : VARCHAR
+  userId : UUID [FK to users, UNIQUE]
+  departmentId : UUID [FK to departments]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "departments" as departments {
+  **id** : UUID [PK]
+  --
+  name : VARCHAR [UNIQUE]
+  code : VARCHAR [UNIQUE]
+  description : TEXT
+  facultyId : UUID [FK to faculties]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "faculties" as faculties {
+  **id** : UUID [PK]
+  --
+  name : VARCHAR [UNIQUE]
+  code : VARCHAR [UNIQUE]
+  description : TEXT
+  deanId : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "appraisal_cycles" as appraisal_cycles {
+  **id** : UUID [PK]
+  --
+  name : VARCHAR
+  startDate : DATE
+  endDate : DATE
+  status : VARCHAR (draft/active/review/completed/closed)
+  selfReviewDeadline : DATE
+  managerReviewDeadline : DATE
+  appealDeadline : DATE
+  weights : JSONB
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "objectives" as objectives {
+  **id** : UUID [PK]
+  --
+  title : VARCHAR
+  description : TEXT
+  category : VARCHAR (teaching/research/service/admin)
+  objectiveType : VARCHAR (personal/department)
+  weight : NUMERIC
+  dueDate : DATE
+  targetValue : NUMERIC
+  status : VARCHAR
+  approvalStatus : VARCHAR
+  cycleId : UUID [FK to appraisal_cycles]
+  employeeId : UUID [FK to employees]
+  departmentId : UUID [FK to departments]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "kpis" as kpis {
+  **id** : UUID [PK]
+  --
+  title : VARCHAR
+  kpiType : VARCHAR (rating/numeric/qualitative)
+  targetValue : NUMERIC
+  unit : VARCHAR
+  weight : NUMERIC
+  progress : INT (0-100)
+  objectiveId : UUID [FK to objectives]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "self_reviews" as self_reviews {
+  **id** : UUID [PK]
+  --
+  narrative : TEXT
+  achievements : TEXT
+  challenges : TEXT
+  trainingRequests : TEXT
+  evidenceIds : UUID[] (array)
+  formResponses : JSONB
+  status : VARCHAR (draft/submitted/approved/rejected)
+  submittedAt : TIMESTAMP
+  cycleId : UUID [FK to appraisal_cycles]
+  employeeId : UUID [FK to employees]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "manager_reviews" as manager_reviews {
+  **id** : UUID [PK]
+  --
+  rating : INT (1-5)
+  comments : TEXT
+  recommendation : VARCHAR
+  strengths : TEXT
+  developmentAreas : TEXT
+  deanComments : TEXT
+  deanRecommendationOverride : VARCHAR
+  deanConsistencyCheck : VARCHAR (enum)
+  deanApprovedAt : TIMESTAMP
+  hodAgreedWithDean : BOOLEAN
+  hodAgreementComments : TEXT
+  agreementStatus : VARCHAR
+  status : VARCHAR
+  submittedAt : TIMESTAMP
+  selfReviewId : UUID [FK to self_reviews]
+  employeeId : UUID [FK to employees]
+  managerId : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "dean_reviews" as dean_reviews {
+  **id** : UUID [PK]
+  --
+  comments : TEXT
+  consistencyCheck : VARCHAR (enum)
+  recommendationOverride : VARCHAR
+  overrideJustification : TEXT
+  flagForAppeal : BOOLEAN
+  flagForHRAction : BOOLEAN
+  status : VARCHAR
+  submittedAt : TIMESTAMP
+  managerReviewId : UUID [FK to manager_reviews, UNIQUE]
+  submittedById : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "appeals" as appeals {
+  **id** : UUID [PK]
+  --
+  statement : TEXT
+  isLate : BOOLEAN
+  status : VARCHAR (pending-hod-feedback/pending-dean-decision/pending-hod-agreement/finalized)
+  hodFeedback : TEXT
+  hodFeedbackBy : UUID [FK to users]
+  hodFeedbackAt : TIMESTAMP
+  deanDecision : VARCHAR
+  deanAction : VARCHAR
+  deanDecidedBy : UUID [FK to users]
+  deanDecidedAt : TIMESTAMP
+  hodAgreedWithDean : BOOLEAN
+  hodAgreementComments : TEXT
+  hodAgreedBy : UUID [FK to users]
+  hodAgreedAt : TIMESTAMP
+  newRating : INT (1-5)
+  newRecommendation : VARCHAR
+  finalDecisionJustification : TEXT
+  managerReviewId : UUID [FK to manager_reviews]
+  cycleId : UUID [FK to appraisal_cycles]
+  submittedById : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "approvals" as approvals {
+  **id** : UUID [PK]
+  --
+  actionType : VARCHAR (promote/PIP/dismiss/transfer)
+  status : VARCHAR (pending/approved/rejected)
+  approvalNotes : TEXT
+  rejectionReason : TEXT
+  requestedAt : TIMESTAMP
+  decidedAt : TIMESTAMP
+  managerReviewId : UUID [FK to manager_reviews, UNIQUE]
+  approvedById : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "mid_cycle_checkins" as mid_cycle_checkins {
+  **id** : UUID [PK]
+  --
+  employeeProgress : TEXT
+  challenges : TEXT
+  supportNeeded : TEXT
+  hodFeedback : TEXT
+  adjustmentsDiscussed : TEXT
+  formResponses : JSONB
+  status : VARCHAR (scheduled/completed/postponed)
+  scheduledDate : DATE
+  completedDate : DATE
+  isOfficial : BOOLEAN
+  employeeId : UUID [FK to employees]
+  cycleId : UUID [FK to appraisal_cycles]
+  hodUserId : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "peer_reviews" as peer_reviews {
+  **id** : UUID [PK]
+  --
+  rating : INT (1-5)
+  comments : TEXT
+  isAnonymous : BOOLEAN
+  objectiveId : UUID [FK to objectives]
+  reviewerId : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "form_templates" as form_templates {
+  **id** : UUID [PK]
+  --
+  name : VARCHAR
+  description : TEXT
+  questions : JSONB
+  cycleId : UUID [FK to appraisal_cycles]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "attachments" as attachments {
+  **id** : UUID [PK]
+  --
+  ownerType : VARCHAR
+  ownerId : UUID
+  fileName : VARCHAR
+  fileUrl : VARCHAR
+  contentType : VARCHAR
+  verifiedByAdmin : BOOLEAN
+  verifiedAt : TIMESTAMP
+  uploadedById : UUID [FK to users]
+  createdAt : TIMESTAMP
+  updatedAt : TIMESTAMP
+}
+
+entity "notifications" as notifications {
+  **id** : UUID [PK]
+  --
+  type : VARCHAR
+  title : VARCHAR
+  message : TEXT
+  payload : JSONB
+  isRead : BOOLEAN
+  userId : UUID [FK to users]
+  createdAt : TIMESTAMP
+}
+
+entity "audit_logs" as audit_logs {
+  **id** : UUID [PK]
+  --
+  action : VARCHAR (CREATE/READ/UPDATE/DELETE/LOGIN/LOGOUT)
+  resource : VARCHAR
+  resourceId : UUID
+  details : JSONB
+  ipAddress : VARCHAR
+  actorId : UUID [FK to users]
+  createdAt : TIMESTAMP
+}
+
+entity "department_hods" as department_hods {
+  **departmentId** : UUID [PK, FK to departments]
+  **userId** : UUID [PK, FK to users]
+}
+
+entity "appraisal_cycle_departments" as cycle_depts {
+  **cycleId** : UUID [PK, FK to appraisal_cycles]
+  **departmentId** : UUID [PK, FK to departments]
+}
+
+entity "appraisal_cycle_faculties" as cycle_faculties {
+  **cycleId** : UUID [PK, FK to appraisal_cycles]
+  **facultyId** : UUID [PK, FK to faculties]
+}
+
+' Core Relationships
+users ||--o{ employees : "becomes"
+roles ||--o{ users : "has"
+users ||--o{ department_hods : "assigned to"
+departments ||--o{ department_hods : "managed by"
+faculties ||--o{ departments : "contains"
+users ||--o{ faculties : "dean of"
+appraisal_cycles ||--o{ objectives : "contains"
+appraisal_cycles ||--o{ self_reviews : "evaluates"
+appraisal_cycles ||--o{ mid_cycle_checkins : "schedules"
+appraisal_cycles ||--o{ form_templates : "uses"
+appraisal_cycles ||--o{ cycle_depts : "participates"
+appraisal_cycles ||--o{ cycle_faculties : "participates"
+departments ||--o{ objectives : "defines"
+employees ||--o{ objectives : "creates"
+objectives ||--o{ kpis : "contains"
+objectives ||--o{ peer_reviews : "evaluated by"
+employees ||--o{ self_reviews : "submits"
+self_reviews ||--o{ manager_reviews : "assessed by"
+manager_reviews ||--o{ dean_reviews : "reviewed by"
+manager_reviews ||--o{ appeals : "subject of"
+manager_reviews ||--o{ approvals : "triggers"
+employees ||--o{ mid_cycle_checkins : "participates"
+users ||--o{ manager_reviews : "manages"
+users ||--o{ appeal_actions : "feedbacks"
+users ||--o{ attachments : "uploads"
+users ||--o{ notifications : "receives"
+users ||--o{ audit_logs : "performs"
+
+@enduml

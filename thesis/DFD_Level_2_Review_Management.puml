@@ -1,0 +1,57 @@
+@startuml DFD_Level_2_Review_Management
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Data Flow Diagram Level 2 - Review Management Process (4.0)
+
+actor "Employees" as EMP
+actor "Managers" as MGR
+actor "Deans" as DEAN
+
+circle "4.1" as SR
+circle "4.2" as MR
+circle "4.3" as DR
+circle "4.4" as QA
+
+database "Review Data" as DB_REVIEW
+database "Validation Rules" as DB_CHECKLIST
+
+entity "File Storage" as FILES
+entity "Email Service" as EMAIL
+
+' Self-Review Processing
+EMP --> SR : 1. Submit self-review\n2. Include objectives\n3. Add evidence
+SR --> DB_CHECKLIST : Validate\ncompleteness
+SR --> DB_REVIEW : Store self-review\nresponses
+SR --> FILES : Store evidence\nattachments
+SR --> EMAIL : Send alert to\nmanager
+
+' Manager Review Processing
+SR --> MR : Self-review\nready for review
+MGR --> MR : 1. Access reviews\n2. Add ratings\n3. Provide feedback
+MR --> DB_CHECKLIST : Validate score\nconsistency
+MR --> DB_REVIEW : Store manager\nratings & feedback
+MR --> EMAIL : Notify dean\nof completion
+
+' Dean Review & Consistency Check
+MR --> DR : Manager review\ncomplete
+DEAN --> DR : 1. Review for consistency\n2. Check ratings\n3. Approve or override
+DR --> DB_CHECKLIST : Check rating\ndistribution
+DR --> DB_REVIEW : Store dean\napproval/override
+DR --> QA : Flag rating\nanomalies
+DR --> EMAIL : Send notifications\nto all parties
+
+' Review Quality Assurance
+QA --> DEAN : Alert: Consistency\nanomalies detected
+DEAN --> QA : Final decision\non anomalies
+QA --> EMAIL : Notify employees\nof results
+
+note right of DR
+  Consistency checks:
+  - Rating distribution within department
+  - Outlier detection
+  - Policy compliance
+  - Evidence quality
+end note
+
+@enduml

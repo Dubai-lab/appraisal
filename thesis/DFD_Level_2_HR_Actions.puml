@@ -1,0 +1,68 @@
+@startuml DFD_Level_2_HR_Actions
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Data Flow Diagram Level 2 - HR Action Processing (6.0)
+
+actor "Managers" as MGR
+actor "HR Staff" as HR
+actor "Admin" as ADMIN
+
+circle "6.1" as PROCESS
+circle "6.2" as RECOMMEND
+circle "6.3" as APPROVE
+circle "6.4" as EXECUTE
+
+database "Review Scores" as DB_SCORES
+database "Appeal Outcomes" as DB_APPEALS
+database "Action Records" as DB_ACTION
+database "Policy Config" as DB_CONFIG
+database "Employee History" as DB_HISTORY
+
+entity "Email Service" as EMAIL
+
+' Process Review Results
+DB_SCORES --> PROCESS : Performance\nscores & ratings
+DB_APPEALS --> PROCESS : Appeal\noutcomes
+PROCESS --> DB_ACTION : Aggregate performance\ndata by employee
+PROCESS --> DB_ACTION : Flag edge cases\nand exceptions
+
+' Generate Recommendations
+DB_ACTION --> RECOMMEND : Employee\nperformance data
+DB_CONFIG --> RECOMMEND : Retrieve action\nthresholds & policies
+RECOMMEND --> DB_ACTION : Generate recommended\nactions for each employee
+RECOMMEND --> DB_ACTION : Actions:\nPromotion/Demotion/PIP/Transfer/Dismiss
+
+' Approval & Validation
+MGR --> APPROVE : Review\nrecommendations
+HR --> APPROVE : Validate against\ncompany policies
+DB_CONFIG --> APPROVE : Check policy\ncompliance rules
+APPROVE --> DB_ACTION : Approve/reject\nrecommended action
+APPROVE --> DB_ACTION : Add approval\nnotes & date
+
+' Action Execution
+DB_ACTION --> EXECUTE : Approved\nactions list
+EXECUTE --> DB_HISTORY : Update employee\nstatus & records
+EXECUTE --> EMAIL : Send action\nnotifications
+EXECUTE --> DB_ACTION : Create action\nexecution record
+ADMIN --> EXECUTE : Monitor execution\nstatus
+
+note right of RECOMMEND
+  HR Action Types:
+  - Promotion (performance ≥ 80%)
+  - Performance Improvement Plan (60-75%)
+  - Demotion (performance < 60%)
+  - Transfer (underperformance in role)
+  - Dismissal (persistent failure)
+end note
+
+note right of EXECUTE
+  Execution includes:
+  - Update employment status
+  - Adjust salary/role
+  - Create audit record
+  - Notify employee & manager
+  - Generate confirmation
+end note
+
+@enduml

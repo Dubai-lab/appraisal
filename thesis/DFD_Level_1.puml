@@ -1,0 +1,162 @@
+@startuml DFD_Level_1
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Data Flow Diagram Level 1 - Detailed System Processes
+
+actor "Employees" as EMP
+actor "Managers" as MGR
+actor "Deans" as DEAN
+actor "HR" as HR
+actor "Admin" as ADMIN
+actor "Vice Chancellor" as VC
+
+database "User Data" as DB_USER
+database "Cycle Data" as DB_CYCLE
+database "Review Data" as DB_REVIEW
+database "Appeal Data" as DB_APPEAL
+database "Action Data" as DB_ACTION
+database "Log Data" as DB_LOG
+
+entity "Email Service" as EMAIL
+entity "File Storage" as FILES
+
+circle "1.0" as AUTH
+circle "2.0" as CYCLE_MGT
+circle "3.0" as OBJ_MGT
+circle "4.0" as REVIEW_MGT
+circle "5.0" as APPEAL_MGT
+circle "6.0" as HR_ACTION
+circle "7.0" as REPORTING
+circle "8.0" as AUDIT
+
+' Authentication
+HR --> AUTH : Create users
+ADMIN --> AUTH : User approval
+AUTH --> DB_USER : Store user\nprofiles & roles
+AUTH --> EMP : Credentials
+AUTH --> MGR : Credentials
+AUTH --> DEAN : Credentials
+
+' Cycle Management
+HR --> CYCLE_MGT : Create cycle
+HR --> CYCLE_MGT : Configure\nparameters
+CYCLE_MGT --> DB_CYCLE : Store cycle\ndata
+CYCLE_MGT --> EMAIL : Cycle\nnotifications
+EMP --> CYCLE_MGT : View cycles
+MGR --> CYCLE_MGT : View cycles
+
+' Objective Management
+CYCLE_MGT --> OBJ_MGT : Cycle activated
+EMP --> OBJ_MGT : Create personal\nobjectives
+MGR --> OBJ_MGT : Create department\nobjectives
+OBJ_MGT --> DB_CYCLE : Store\nobjectives
+OBJ_MGT --> HR : Approve\nobjectives
+HR --> OBJ_MGT : Objective\napproval
+
+' Review Management
+OBJ_MGT --> REVIEW_MGT : Objectives\napproved
+EMP --> REVIEW_MGT : Submit\nself-reviews
+REVIEW_MGT --> DB_REVIEW : Store\nself-reviews
+REVIEW_MGT --> FILES : Store\nevidence
+MGR --> REVIEW_MGT : Submit\nmanager reviews
+REVIEW_MGT --> DB_REVIEW : Store\nmanager reviews
+DEAN --> REVIEW_MGT : Review\nconsistency
+REVIEW_MGT --> DB_REVIEW : Store dean\nreviews
+REVIEW_MGT --> EMAIL : Review\nnotifications
+REVIEW_MGT --> REPORTING : Review\ndata
+
+' Appeal Management
+EMP --> APPEAL_MGT : Submit\nappeal
+APPEAL_MGT --> DB_APPEAL : Store\nappeal
+MGR --> APPEAL_MGT : Provide\nfeedback
+DEAN --> APPEAL_MGT : Make\ndecision
+APPEAL_MGT --> EMAIL : Appeal\nnotifications
+APPEAL_MGT --> REPORTING : Appeal\ndata
+
+' HR Actions
+REVIEW_MGT --> HR_ACTION : Review\nresults
+APPEAL_MGT --> HR_ACTION : Appeal\noutcomes
+HR --> HR_ACTION : Approve\nactions
+HR_ACTION --> DB_ACTION : Store\nactions
+HR_ACTION --> EMAIL : Action\nnotifications
+
+' Reporting & Analytics
+REVIEW_MGT --> REPORTING : Review\ndata
+APPEAL_MGT --> REPORTING : Appeal\ndata
+HR_ACTION --> REPORTING : Action\ndata
+DB_CYCLE --> REPORTING : Cycle\ndata
+DB_REVIEW --> REPORTING : Review\ndata
+VC --> REPORTING : Request\nreports
+REPORTING --> VC : Performance\nreports
+REPORTING --> HR : HR\nreports
+REPORTING --> DEAN : Consistency\nreports
+
+' Audit Logging
+AUTH --> AUDIT : User actions
+CYCLE_MGT --> AUDIT : Cycle\nchanges
+OBJ_MGT --> AUDIT : Objective\nchanges
+REVIEW_MGT --> AUDIT : Review\nactions
+APPEAL_MGT --> AUDIT : Appeal\nactions
+HR_ACTION --> AUDIT : Action\napprovals
+AUDIT --> DB_LOG : Store\naudit logs
+ADMIN --> DB_LOG : View\naudit logs
+
+note right of AUTH
+  1.0 Authentication
+  - User creation
+  - Password management
+  - Role assignment
+end note
+
+note right of CYCLE_MGT
+  2.0 Cycle Management
+  - Create appraisal cycle
+  - Configure parameters
+  - Activate cycle
+end note
+
+note right of OBJ_MGT
+  3.0 Objective Management
+  - Create objectives
+  - Approve objectives
+  - Link to KPIs
+end note
+
+note right of REVIEW_MGT
+  4.0 Review Management
+  - Self-review submission
+  - Manager review
+  - Dean review & consistency
+end note
+
+note right of APPEAL_MGT
+  5.0 Appeal Management
+  - Appeal submission
+  - HOD feedback
+  - Dean decision
+end note
+
+note right of HR_ACTION
+  6.0 HR Action Processing
+  - Promotion
+  - PIP assignment
+  - Transfers
+  - Dismissals
+end note
+
+note right of REPORTING
+  7.0 Reporting & Analytics
+  - Generate reports
+  - Performance analytics
+  - Trend analysis
+end note
+
+note right of AUDIT
+  8.0 Audit & Compliance
+  - Track all changes
+  - User actions
+  - Data integrity
+end note
+
+@enduml

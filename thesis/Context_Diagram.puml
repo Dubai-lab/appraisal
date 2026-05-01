@@ -1,0 +1,53 @@
+@startuml Context_Diagram
+!define AWSPUML https://raw.githubusercontent.com/awslabs/aws-icons-for-plantuml/v14.0/dist
+skinparam linetype ortho
+
+title Context Diagram - System Boundary & External Entities
+
+actor "Employee" as EMP
+actor "Manager/HOD" as MGR
+actor "Dean" as DEAN
+actor "HR Staff" as HR
+actor "System Admin" as ADMIN
+actor "Vice Chancellor" as VC
+
+rectangle "APPRAISAL SYSTEM" as SYSTEM {
+}
+
+entity "Email Service" as EMAIL
+entity "File Storage\nService" as FILESTOR
+entity "Logging Service" as LOGGING
+
+' External entity connections
+EMP -.-> SYSTEM : Submit self-reviews,\nobjectives, appeals
+MGR -.-> SYSTEM : Submit reviews,\nprovide feedback
+DEAN -.-> SYSTEM : Consistency check,\napprovals, overrides
+HR -.-> SYSTEM : Create cycles,\nmanage users, approvals
+ADMIN -.-> SYSTEM : System configuration,\naudit logs, closures
+VC -.-> SYSTEM : Monitor performance,\nview reports
+
+SYSTEM -.-> EMAIL : Send notifications,\nreminders
+SYSTEM -.-> FILESTOR : Store attachments,\nevidence
+SYSTEM -.-> LOGGING : Log all actions,\naudit trail
+
+note right of SYSTEM
+  University Performance Appraisal System
+  
+  Core Functions:
+  - Manage appraisal cycles
+  - Handle reviews (self, manager, dean)
+  - Process appeals
+  - Execute HR actions
+  - Generate reports
+  
+  Users: 7 roles
+  Database: PostgreSQL
+  Technology: React + NestJS
+end note
+
+note bottom
+  Context Diagram shows system as black box
+  with external entities and data flows
+end note
+
+@enduml

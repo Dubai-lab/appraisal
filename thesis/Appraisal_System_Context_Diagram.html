@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appraisal System - Context Diagram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1400px;
+            width: 100%;
+        }
+        
+        .title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .diagram-wrapper {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+        
+        svg {
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
+        }
+        
+        .legend {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .legend-line {
+            width: 50px;
+            height: 2px;
+            flex-shrink: 0;
+        }
+        
+        .legend-solid {
+            background-color: #2196F3;
+        }
+        
+        .legend-dashed {
+            background-image: linear-gradient(90deg, #666 50%, transparent 50%);
+            background-size: 8px 2px;
+            background-repeat: repeat-x;
+        }
+        
+        .legend-text {
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .legend-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .key-components {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            border-radius: 4px;
+        }
+        
+        .key-components h3 {
+            color: #1976D2;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .key-components p {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 20px;
+            }
+            
+            .legend {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">APPRAISAL SYSTEM - CONTEXT DIAGRAM</h1>
+        <p class="subtitle">Shows interactions between the Appraisal System and external entities</p>
+        
+        <div class="diagram-wrapper">
+            <svg viewBox="0 0 1600 1200" width="1600" height="1200" xmlns="http://www.w3.org/2000/svg">
+                <!-- Define arrowheads -->
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#2196F3" />
+                    </marker>
+                    <marker id="arrowhead-dashed" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#666666" />
+                    </marker>
+                </defs>
+                
+                <!-- Central System -->
+                <ellipse cx="800" cy="500" rx="140" ry="140" fill="#FFD700" stroke="#DAA520" stroke-width="3"/>
+                <text x="800" y="505" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="bold" fill="#000">Appraisal System</text>
+                <text x="800" y="525" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#333">NestJS + React</text>
+                
+                <!-- External Entities -->
+                <!-- Administrator -->
+                <rect x="200" y="150" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="270" y="190" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Administrator</text>
+                
+                <!-- HR Officer -->
+                <rect x="630" y="80" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="700" y="120" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">HR Officer</text>
+                
+                <!-- Manager/HOD -->
+                <rect x="80" y="430" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="150" y="465" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="bold" fill="white">Manager/HOD</text>
+                
+                <!-- Dean -->
+                <rect x="200" y="750" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="270" y="790" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Dean</text>
+                
+                <!-- Vice Chancellor -->
+                <rect x="1280" y="150" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="1350" y="190" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="bold" fill="white">Vice Chancellor</text>
+                
+                <!-- Employee -->
+                <rect x="1380" y="430" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="1450" y="465" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Employee</text>
+                
+                <!-- Email Service -->
+                <rect x="500" y="950" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="570" y="985" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Email Service</text>
+                <text x="570" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="10" fill="white">(Gmail)</text>
+                
+                <!-- Database -->
+                <rect x="960" y="950" width="140" height="70" rx="5" fill="#3366FF" stroke="#0033CC" stroke-width="2"/>
+                <text x="1030" y="985" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="bold" fill="white">Database</text>
+                <text x="1030" y="1005" text-anchor="middle" dominant-baseline="middle" font-size="10" fill="white">(PostgreSQL)</text>
+                
+                <!-- INPUT FLOWS (Solid Lines) -->
+                <!-- Admin to System -->
+                <path d="M 340 210 L 680 380" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="480" y="270" font-size="11" fill="#2196F3" font-weight="bold" background="white">
+                    <tspan x="480" dy="0">Login & Admin Commands</tspan>
+                    <tspan x="480" dy="15">Config Data</tspan>
+                </text>
+                
+                <!-- HR to System -->
+                <path d="M 700 150 L 750 360" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="710" y="240" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="710" dy="0">Login & Employee Data</tspan>
+                    <tspan x="710" dy="15">Cycle Configuration</tspan>
+                </text>
+                
+                <!-- Manager to System -->
+                <path d="M 220 465 L 660 465" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="380" y="445" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="380" dy="0">Login, Review Feedback</tspan>
+                    <tspan x="380" dy="15">&amp; Ratings</tspan>
+                </text>
+                
+                <!-- Dean to System -->
+                <path d="M 340 790 L 680 620" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="480" y="730" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="480" dy="0">Login, Appeal Decision</tspan>
+                    <tspan x="480" dy="15">&amp; Feedback</tspan>
+                </text>
+                
+                <!-- Vice Chancellor to System -->
+                <path d="M 1280 210 L 920 420" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="1070" y="280" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="1070" dy="0">Login, Monitoring</tspan>
+                    <tspan x="1070" dy="15">Requests</tspan>
+                </text>
+                
+                <!-- Employee to System -->
+                <path d="M 1380 465 L 940 465" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="1150" y="445" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="1150" dy="0">Login, Self-Review</tspan>
+                    <tspan x="1150" dy="15">&amp; Appeal Data</tspan>
+                </text>
+                
+                <!-- System to Email -->
+                <path d="M 720 630 L 620 950" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="610" y="800" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="610" dy="0">Send Notifications</tspan>
+                    <tspan x="610" dy="15">OTP &amp; Reminders</tspan>
+                </text>
+                
+                <!-- System to Database -->
+                <path d="M 880 630 L 1000 950" stroke="#2196F3" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                <text x="980" y="800" font-size="11" fill="#2196F3" font-weight="bold">
+                    <tspan x="980" dy="0">Store &amp; Retrieve Data</tspan>
+                    <tspan x="980" dy="15">Users, Reviews, Cycles</tspan>
+                </text>
+                
+                <!-- RETURN FLOWS (Dashed Lines) -->
+                <!-- System to Admin -->
+                <path d="M 680 420 L 340 220" stroke="#666666" stroke-width="2" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowhead-dashed)"/>
+                <text x="470" y="310" font-size="11" fill="#666666" font-weight="bold">
+                    <tspan x="470" dy="0">Dashboard &amp;</tspan>
+                    <tspan x="470" dy="15">Analytics</tspan>
+                </text>
+                
+                <!-- System to HR -->
+                <path d="M 780 360 L 730 150" stroke="#666666" stroke-width="2" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowhead-dashed)"/>
+                <text x="800" y="240" font-size="11" fill="#666666" font-weight="bold">Employee Records</text>
+                
+                <!-- System to Manager -->
+                <path d="M 660 465 L 220 465" stroke="#666666" stroke-width="2" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowhead-dashed)"/>
+                <text x="380" y="485" font-size="11" fill="#666666" font-weight="bold">Reviews &amp; Tasks</text>
+                
+                <!-- System to Dean -->
+                <path d="M 680 580 L 340 800" stroke="#666666" stroke-width="2" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowhead-dashed)"/>
+                <text x="470" y="710" font-size="11" fill="#666666" font-weight="bold">Appeals to Review</text>
+                
+                <!-- System to Vice Chancellor -->
+                <path d="M 920 540 L 1280 220" stroke="#666666" stroke-width="2" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowhead-dashed)"/>
+                <text x="1070" y="400" font-size="11" fill="#666666" font-weight="bold">
+                    <tspan x="1070" dy="0">Analytics &amp;</tspan>
+                    <tspan x="1070" dy="15">KPIs</tspan>
+                </text>
+                
+                <!-- System to Employee -->
+                <path d="M 940 465 L 1380 465" stroke="#666666" stroke-width="2" stroke-dasharray="5,5" fill="none" marker-end="url(#arrowhead-dashed)"/>
+                <text x="1150" y="485" font-size="11" fill="#666666" font-weight="bold">Appraisal Status</text>
+            </svg>
+        </div>
+        
+        <!-- Legend -->
+        <div class="legend">
+            <div>
+                <div class="legend-title">Data Flow Types:</div>
+                <div class="legend-item">
+                    <div class="legend-line legend-solid"></div>
+                    <div class="legend-text"><strong>Solid Line:</strong> Input data flowing TO system</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-line legend-dashed"></div>
+                    <div class="legend-text"><strong>Dashed Line:</strong> Output information FROM system</div>
+                </div>
+            </div>
+            <div>
+                <div class="legend-title">System Components:</div>
+                <div class="legend-item">
+                    <div style="width: 30px; height: 20px; background: #FFD700; border: 2px solid #DAA520; border-radius: 4px;"></div>
+                    <div class="legend-text">Central System (NestJS + React)</div>
+                </div>
+                <div class="legend-item">
+                    <div style="width: 30px; height: 20px; background: #3366FF; border: 2px solid #0033CC; border-radius: 3px;"></div>
+                    <div class="legend-text">External Entities (6 Roles + 2 Systems)</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Components -->
+        <div class="key-components">
+            <h3>📋 System Overview</h3>
+            <p><strong>Central System:</strong> Appraisal System comprising NestJS REST API backend, React frontend, and PostgreSQL database.</p>
+            <p style="margin-top: 10px;"><strong>External Entities:</strong> Six user roles (Administrator, HR Officer, Manager/HOD, Dean, Vice Chancellor, Employee) plus two external systems (Email Service for notifications, PostgreSQL Database for data persistence).</p>
+            <p style="margin-top: 10px;"><strong>Data Flows:</strong> Input flows include login credentials, review feedback, self-assessments, and administrative commands. Output flows provide dashboards, analytics, records, and status information.</p>
+        </div>
+    </div>
+</body>
+</html>
